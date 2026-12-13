@@ -301,3 +301,4 @@ If you already run a `0.9.0-next` build, switch the dependency from `next` to `^
 | `0.9.4-next.17` | `HttpClient.data(string)` sends the string as it is with `application/json`, no longer as a JSON string in quotes | Pass an object where you relied on the quoting |
 | `0.9.4-next.17` | `weare`'s key id (`kid`) is the JWK thumbprint. Its key is new at every start anyway | Nothing |
 | `0.9.4-next.17` | A `crypto` section: post-quantum key exchange and signatures, opt-in. Without it, nothing changes | Optional: [`crypto`](../configuration/crypto.md) |
+| `0.9.4-next.20` | `authorized()` of a service without policies is `false` (it was `true`). A configured Rego `entrypoint` that isn't in the WebAssembly fails startup | List the policies a service asks under `services[].policies`. See [`policies`](../configuration/policies.md) |

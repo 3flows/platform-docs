@@ -3,7 +3,7 @@
 The `policies` section configures policy engines. A service asks the policies it lists (`services[].policies`) for a **decision**: an effect, and where it permits, under which constraints and obligations.
 
 :::info Preview
-Structured decisions need a `@3flows/platform` `next` build after `0.9.4-next.19`. Before, a policy answered `authorized()` only.
+Structured decisions need `@3flows/platform` `0.9.4-next.20` or later (the `next` tag). Before, a policy answered `authorized()` only.
 :::
 
 ```yaml
@@ -95,5 +95,6 @@ await gateway.from(trigger).action('ai.chat').authorize();   // throws PolicyDen
 
 ## What it shows
 
-- `platform_policy_decisions_total` (policy, engine, effect, code) and `platform_policy_evaluation_seconds` on the metrics endpoint.
+- `Platform.inspect().policies`: every policy with its engine, entrypoint and the entrypoints it has, `log`, the services that list it, and what it decided since it started, by effect.
+- `platform_policy_decisions_total` (policy, engine, effect, code) and `platform_policy_evaluation_seconds` on the metrics endpoint. Platform's own codes are labels as they are; a code a policy sets itself counts as `policy`, since it could be anything.
 - With `log: true`, one line per decision as the caller got it.
