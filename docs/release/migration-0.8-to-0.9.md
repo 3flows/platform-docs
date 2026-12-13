@@ -298,3 +298,6 @@ If you already run a `0.9.0-next` build, switch the dependency from `next` to `^
 | After `next.21` | An MCP service without `handlers` exposes only the handlers that are marked as tools, if it has any | List `handlers` where you relied on "all" |
 | After `next.21` | GraphQL input enums have type names of their own | Check queries that name these types |
 | After `next.21` | Pipeline and flow timers follow the same ownership as `timers`: singleton, when there's a `DEFAULT` coordinator | Nothing |
+| `0.9.4-next.17` | `HttpClient.data(string)` sends the string as it is with `application/json`, no longer as a JSON string in quotes | Pass an object where you relied on the quoting |
+| `0.9.4-next.17` | `weare`'s key id (`kid`) is the JWK thumbprint. Its key is new at every start anyway | Nothing |
+| `0.9.4-next.17` | A `crypto` section: post-quantum key exchange and signatures, opt-in. Without it, nothing changes | Optional: [`crypto`](../configuration/crypto.md) |

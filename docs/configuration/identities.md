@@ -25,9 +25,10 @@ identities:
 | Field | Default | Description |
 |---|---|---|
 | `name` | `DEFAULT` | Referred to by `runtime.identity.provider` |
-| `type` | `signed-jwt` | `signed-jwt`: HS256 tokens signed with `secret`. `static-token`: a fixed token |
+| `type` | `signed-jwt` | `signed-jwt`: tokens signed with `secret` (HS256) or `privateKey`. `static-token`: a fixed token |
 | `parameters.issuer` | | `iss` of the tokens |
-| `parameters.secret` | | Signing key. Use a `$vault` reference |
+| `parameters.secret` | | Shared signing key (HS256). Use a `$vault` reference |
+| `parameters.privateKey` | | Instead of `secret`: a private key (PEM). ML-DSA-44/65/87 (post-quantum), Ed25519, P-256 or RSA; the algorithm follows the key. Verifiers need only its public half |
 | `parameters.ttlSeconds` | `300` | Token lifetime |
 
 ### `runtime.identity`
@@ -78,6 +79,7 @@ idps:
 | `name` | Referred to by `auths[].idp` |
 | `parameters.issuer` | Expected `iss` |
 | `parameters.secret` | Verification key, the same as the signing key |
+| `parameters.publicKey` | Instead of `secret`: the public key (PEM) of the signer's `privateKey`, or several one after another |
 
 Other `idps` providers (`openid`, `entra`, `keycloak`, `auth0`, `okta`, …) verify user tokens the same way.
 
@@ -101,8 +103,12 @@ remotes:
       audience: platform://services/notifications
 ```
 
+:::tip Post-quantum
+With an ML-DSA `privateKey` and `crypto.signatures`, workload tokens are signed post-quantum. See [`crypto`](./crypto.md#signatures-signatures).
+:::
+
 :::caution
-With `signed-jwt`, the key is shared between signers and verifiers: anything that can read it can sign as any workload. Keep it in a vault, readable only by the processes that need it.
+With `signed-jwt` and `secret`, the key is shared between signers and verifiers: anything that can read it can sign as any workload. Keep it in a vault, readable only by the processes that need it.
 :::
 
 See the tutorial chapter [Workload identity](../tutorial/workload-identity.md) for a runnable example.
