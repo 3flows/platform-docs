@@ -30,9 +30,10 @@ policies:
 | Field | Default | Description |
 |---|---|---|
 | `name` | `DEFAULT` | Referred to by `services[].policies[].name` and `this.policy(name)` |
-| `type` | `rego` | The engine. `rego`: a Rego policy compiled to WebAssembly |
-| `path` | | The WebAssembly file (`opa build -t wasm -e gateway/decision gateway.rego`) |
-| `entrypoint` | | The rule that decides. One that is not in the file fails startup |
+| `type` | `rego` | The engine. `rego`: a Rego policy compiled to WebAssembly. `cedar`: Cedar policies, see [Cedar](#cedar) |
+| `path` | | `rego`: the WebAssembly file (`opa build -t wasm -e gateway/decision gateway.rego`). `cedar`: the policies |
+| `entrypoint` | | `rego`: the rule that decides. One that is not in the file fails startup |
+| `schema`, `entities`, `namespace`, `types` | | `cedar` only, see [Cedar](#cedar) |
 | `log` | `false` | One log line per decision: effect, code, action, the `type` of principal and resource, duration. Never the input |
 
 ## What a Rego rule answers
@@ -57,6 +58,55 @@ decision := {
 ```
 
 The input is `{ principal, action, resource, context }`; `input.user` is the principal too, for rules written before.
+
+## Cedar
+
+```yaml
+policies:
+  - name: ai-gateway
+    type: cedar
+    path: ./policies/gateway.cedar
+    schema: ./policies/gateway.cedarschema   # required
+    entities: ./policies/gateway.entities.json
+    namespace: Gateway                        # ai.chat is Gateway::Action::"ai.chat"
+    types:                                    # Platform's type → Cedar entity type
+      service: Gateway::Service
+      model-alias: Gateway::ModelAlias
+```
+
+The application adds `@cedar-policy/cedar-wasm` (`yarn add @cedar-policy/cedar-wasm`); Platform loads it only where a `cedar` policy is configured.
+
+Cedar answers allow or deny. What a decision carries beyond that comes from the annotations of the policies that decided it, one annotation per key:
+
+```cedar
+@id("eu-chat")
+@constraint_requiredRegion("eu")
+@constraint_maxReasoningEffort("medium")
+@constraint_allowedProviders("[\"azure-openai-eu\", \"anthropic-eu\"]")
+@obligation_redact("{\"classes\": [\"pii\"]}")
+@advice_preferProvider("{\"provider\": \"azure-openai-eu\"}")
+permit (principal in Gateway::Tenant::"acme", action == Gateway::Action::"ai.chat", resource)
+when { context.region == "eu" };
+
+@id("reasoning-off")
+@reason("reasoning is switched off for this tenant")
+@code("reasoning-off")
+forbid (principal, action == Gateway::Action::"ai.chat", resource)
+when { context has effort && context.effort == "off" };
+```
+
+| Cedar answers | Decision |
+|---|---|
+| allow | `permit`, with the annotations of the permits that decided; several are merged by the caller's `merge(...)` rules |
+| deny, decided by a forbid | `deny`, with its `@reason` and `@code` |
+| deny, nothing decided (nothing permits it) | `not-applicable` |
+| an error of a policy, a request that doesn't fit the schema | `indeterminate` |
+
+- An annotation's value is JSON where it is JSON (numbers, lists, booleans), else the string. An obligation or advice is `""` or a JSON object of its fields.
+- **Only what the schema declares reaches Cedar**: of the principal (its attributes and its token's claims), the resource and the context. A claim reaches a policy only if the schema declares it.
+- **Who is in which group comes from the entities file only**, never from a request.
+- Startup fails for a missing or invalid schema, invalid policies, policies that don't fit the schema, and entities the schema doesn't know.
+- `inspect().policies[].entrypoints` are the `@id`s of the Cedar policies.
 
 ## Asking
 
