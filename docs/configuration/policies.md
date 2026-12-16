@@ -108,6 +108,83 @@ when { context has effort && context.effort == "off" };
 - Startup fails for a missing or invalid schema, invalid policies, policies that don't fit the schema, and entities the schema doesn't know.
 - `inspect().policies[].entrypoints` are the `@id`s of the Cedar policies.
 
+## Signed policy bundles
+
+Instead of files, a policy can take its content from a **signed, versioned bundle**, read from blob storage or an address and refreshed:
+
+```yaml
+instance:
+  labels: { tenant: acme, cell: eu-prod-1 }   # whom a bundle must be for
+
+policyBundles:
+  - name: gateway                             # the platform's: signed by the platform key
+    source: { blob: DEFAULT, container: policies, path: bundles/gateway.jws }
+    keys: { $vault: { path: policy-bundles, key: platformPublicKey } }
+    refresh: 60s
+  - name: house-rules                         # the tenant's own: its key, bound to its tenant and cell
+    source: { url: https://admin.acme.example/policies/house-rules.jws, token: { $vault: { path: policy-bundles, key: token } } }
+    keys: { $vault: { path: policy-bundles, key: tenantPublicKey } }
+    requireScope: [tenant, cell]
+    refresh: 60s
+
+policies:
+  - name: ai-gateway
+    type: cedar
+    bundle: gateway
+  - name: house-rules
+    type: rego
+    bundle: house-rules
+
+services:
+  - name: GatewayService
+    policies: [{ name: ai-gateway }, { name: house-rules }]   # several permit only where all permit
+```
+
+| Field of `policyBundles[]` | Description |
+|---|---|
+| `name` | Referred to by `policies[].bundle` |
+| `source` | `{ blob, container, path }` of a `blobs` provider, or `{ url, token }` (fetched through Platform's HTTP client) |
+| `keys` | The trusted public keys (PEM, one or several). Use a `$vault` reference |
+| `refresh` | How often the source is read again (`60s`, `5m`). Without it, only at startup |
+| `scope` | Who this instance is. Defaults to `instance.labels.tenant` and `instance.labels.cell` |
+| `requireScope` | What a bundle of this source must name: a tenant's own `[tenant, cell]` |
+| `minVersion` | The lowest version taken, also after a restart |
+
+### Building one
+
+A manifest names the files; `platform-policy-bundle` compiles every policy as a cell would, then signs:
+
+```yaml
+# bundle.yml
+id: gateway
+version: 42
+validUntil: 2027-01-31T00:00:00Z
+graceUntil: 2027-02-07T00:00:00Z
+scope: { tenant: acme }
+policies:
+  ai-gateway: { type: cedar, policies: ./gateway.cedar, schema: ./gateway.cedarschema, entities: ./entities.json, namespace: Gateway }
+  residency: { type: rego, wasm: ./gateway.wasm, entrypoint: gateway/residency }
+```
+
+```sh
+openssl genpkey -algorithm ML-DSA-65 -out platform.key
+openssl pkey -in platform.key -pubout -out platform.pub
+npx platform-policy-bundle build bundle.yml --key platform.key --out gateway.jws
+```
+
+In code: `buildPolicyBundle`, `signPolicyBundle`, `verifyPolicyBundle`. A bundle is a JWS of type `platform-policy-bundle+jws`, signed with the algorithm of its key as [`crypto.signatures`](./crypto.md) allows.
+
+### When a bundle is activated
+
+- **Whole, or not at all**: its signature, type, version, validity, scope, and every policy of it that is used compiles. Any failure leaves the active bundle in place.
+- **Only a higher version.** An old bundle never comes back, not even one signed correctly. A rollback is the old content published as a new version.
+- **Only for this instance**: every key of its scope must name this tenant and cell.
+- **Without a valid bundle**, at startup too, the runtime starts, but its policies decide `indeterminate` (`policy-bundle-missing`) and are **not ready**: their ping, and the ping of every service that asks them.
+- **After `validUntil`** it decides until `graceUntil`, with a warning; then `indeterminate` (`policy-bundle-expired`).
+- Decisions carry `metadata.bundleVersion`. `inspect().policyBundles` shows the active bundle and the last attempt; the events are `policy.bundle.activated` and `policy.bundle.rejected`.
+
+A tenant's own bundle only adds restrictions: listed beside the platform's policies, it can deny, constrain and oblige, never permit what they don't.
+
 ## Asking
 
 ```ts
