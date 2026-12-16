@@ -149,6 +149,7 @@ services:
 | `scope` | Who this instance is. Defaults to `instance.labels.tenant` and `instance.labels.cell` |
 | `requireScope` | What a bundle of this source must name: a tenant's own `[tenant, cell]` |
 | `minVersion` | The lowest version taken, also after a restart |
+| `remember` | `{ kv: <kvs name> }` (`0.9.4-next.23` or later): where the highest version activated is kept. After a restart nothing below it is taken, nor another bundle with the same version. Use a KV the instances share (Redis); where it can't be read, nothing is activated |
 
 ### Building one
 
@@ -177,7 +178,7 @@ In code: `buildPolicyBundle`, `signPolicyBundle`, `verifyPolicyBundle`. A bundle
 ### When a bundle is activated
 
 - **Whole, or not at all**: its signature, type, version, validity, scope, and every policy of it that is used compiles. Any failure leaves the active bundle in place.
-- **Only a higher version.** An old bundle never comes back, not even one signed correctly. A rollback is the old content published as a new version.
+- **Only a higher version.** An old bundle never comes back, not even one signed correctly. A rollback is the old content published as a new version. Across restarts, `remember` (or `minVersion`) keeps it so: without either, a restarted instance knows no version and takes what its source serves.
 - **Only for this instance**: every key of its scope must name this tenant and cell.
 - **Without a valid bundle**, at startup too, the runtime starts, but its policies decide `indeterminate` (`policy-bundle-missing`) and are **not ready**: their ping, and the ping of every service that asks them.
 - **After `validUntil`** it decides until `graceUntil`, with a warning; then `indeterminate` (`policy-bundle-expired`).
