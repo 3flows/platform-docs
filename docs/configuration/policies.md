@@ -110,7 +110,7 @@ when { context has effort && context.effort == "off" };
 
 ## Signed policy bundles
 
-Instead of files, a policy can take its content from a **signed, versioned bundle**, read from blob storage or an address and refreshed:
+Instead of files, a policy can take its content from a **signed, versioned bundle**, read from blob storage or an address and refreshed (`@3flows/platform` `0.9.4-next.22` or later):
 
 ```yaml
 instance:
