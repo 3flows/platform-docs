@@ -74,7 +74,7 @@ policies:
       model-alias: Gateway::ModelAlias
 ```
 
-The application adds `@cedar-policy/cedar-wasm` (`yarn add @cedar-policy/cedar-wasm`); Platform loads it only where a `cedar` policy is configured.
+Cedar needs `@3flows/platform` `0.9.4-next.21` or later. The application adds `@cedar-policy/cedar-wasm` (`yarn add @cedar-policy/cedar-wasm`); Platform loads it only where a `cedar` policy is configured.
 
 Cedar answers allow or deny. What a decision carries beyond that comes from the annotations of the policies that decided it, one annotation per key:
 
