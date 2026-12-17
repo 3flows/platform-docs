@@ -124,6 +124,8 @@ See [Service-to-service calls](../guides/service-to-service-calls.md#http-routes
 | Azure Service Bus | `manage: false` (send and receive rights only), `largeMessages` (claim check in blob storage) |
 | Ontologies | `means(...)`, `d.ref('prefix:Concept')`, `internal`, and the prefixes they use |
 | Health | A service is unhealthy only because of the providers it uses, not every provider of the application |
+| Metrics | The HTTP metrics label the route as declared, so an ID in a path no longer creates a series |
+| Admin API | `GET <path>/api/manifest`: the whole manifest, for a control plane |
 
 ## Known limits
 

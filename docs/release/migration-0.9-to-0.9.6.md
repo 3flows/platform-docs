@@ -61,6 +61,8 @@ A policy bundle is now a [signed artifact](../configuration/artifacts.md). Its s
 | A service's health includes only the providers it uses. Before, any failing provider made every service unhealthy | Check alerts that relied on everything failing at once |
 | A memory registry's `heartbeat` answers `ok: false` for a registration it doesn't know, and the caller registers again | Nothing |
 | `mqs` starts after `blobs` (for `largeMessages`) | Nothing |
+| The `route` label of `http_requests_total` and `http_request_duration_seconds` is the route as declared (`/api/orders/:id`), not the path (`/api/orders/4711`); `(unmatched)` where none matches | Change dashboards and alerts that name paths with IDs |
+| With a `basepath` on an `https` entry, its built-in endpoints (`/health`, `/metrics`, …) are below it once (`/api/health`). Before, they were at `/api/api/health` | Point probes and scrapers at the new address |
 
 ## New, and worth adopting
 

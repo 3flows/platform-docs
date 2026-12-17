@@ -4,7 +4,7 @@ title: inspect() and the manifest
 
 # `inspect()` and the manifest
 
-`Platform.inspect()` (or `runtime.inspect()`, or `runtime.control().manifest()`) returns the **manifest**: a typed description of what is running, as it is running. The [admin API](../configuration/admins.md) serves a summary of the same over HTTP (`<path>/api/platform`, `…/services` and others), not the whole manifest.
+`Platform.inspect()` (or `runtime.inspect()`, or `runtime.control().manifest()`) returns the **manifest**: a typed description of what is running, as it is running. The [admin API](../configuration/admins.md) serves it over HTTP for a control plane: `GET <path>/api/manifest`.
 
 ```ts
 const manifest = Platform.inspect();
@@ -29,7 +29,7 @@ The manifest never contains secrets, policy or artifact content, or journal entr
 | `policies[]` | `engine`, `entrypoint(s)`, `log`, `status`, the `services` that ask it, `decisions` so far by effect, its `bundle` |
 | `policyBundles[]` | `source`, its `policies`, the `active` bundle (version, hash, algorithm, key id, validity, scope), the `lastAttempt` (outcome and code) |
 | `artifacts[]` | `type`, `source`, `consumers`, the `active` artifact (version, hash, algorithm, key id, validity), the `lastAttempt` |
-| `journals[]` | `store`, `tamperProof`, `production`, `ready` and `reason`, `size`, `lastCheckpoint` with `ageSeconds`, `signers` (algorithm, key id, `exportable`), `producers`, `mode`, `problems` |
+| `journals[]` | `store`, `tamperProof`, `production`, `ready` and `reason`, `size`, `lastCheckpoint` with `ageSeconds`, `signers` (algorithm, key id, `exportable`), `producers`, `mode`, `problems` (which make it not ready in production), `risks` (accepted knowingly: a checkpoint key in the process) |
 | `crypto` | `postQuantum` and its `source`, `effective`, `strict`, `signatures`, `postQuantumAvailable`, `openssl`, `tls` (`minVersion`, `groups`), and `connections` |
 
 ## TLS: what was actually agreed

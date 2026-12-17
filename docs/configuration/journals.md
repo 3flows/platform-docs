@@ -44,7 +44,7 @@ journals:
 | `producers.require` | `true` | Entries without a producer signature are refused |
 | `producers.keys` | | The producers' public keys |
 | `mode` | `durable` | `strict`: `append` returns only once a checkpoint covers the entry |
-| `production` | from `instance.labels.environment` | Refuses a checkpoint key in the process and a store that isn't tamper-proof |
+| `production` | from `instance.labels.environment` | Refuses a store that isn't tamper-proof, and isn't ready with a store user that has more rights than insert and find. A checkpoint key in the process is accepted with a warning, and named in `inspect().journals[].risks` |
 | `remember` | | `{ kv }`: where the size of its last checkpoint is kept |
 | `entity` | | `true` or `{ name }`: its entries as a read-only entity |
 

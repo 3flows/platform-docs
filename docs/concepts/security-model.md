@@ -126,6 +126,6 @@ Keys belong in [vaults](../configuration/vaults.md), never in the configuration.
 
 ## Known limits
 
-- **Journals in production:** phase 1 has only signers of type `key`, inside the process. A journal marked as `production` refuses them, so it runs in production only with an explicit `production: false`, and that's a conscious decision. HSM and remote signers, WORM storage, witnesses and RFC 3161 timestamps follow in later phases.
+- **Journals in production:** phase 1 has only signers of type `key`, inside the process. In production, a journal runs with them, warns at startup and names the risk in `inspect().journals[].risks`: whoever has the process and the store could rewrite it. HSM and remote signers, WORM storage, witnesses and RFC 3161 timestamps follow in later phases.
 - **Signing keys** of the control plane are files or vault secrets for now, not HSM-held.
 - **SDKs with HTTP of their own** follow `crypto.postQuantum` at the TLS layer, but not per service.

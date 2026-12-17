@@ -10,7 +10,7 @@ Every HTTP server answers `GET /metrics` in the Prometheus text format (see [`ht
 
 | Metric | Type | Labels | |
 |---|---|---|---|
-| `http_requests_total` | counter | `method`, `route`, `status` | HTTP requests answered |
+| `http_requests_total` | counter | `method`, `route`, `status` | HTTP requests answered. `route` is the route as declared, with the base paths (`/api/orders/:id`); `(unmatched)` where no route matches |
 | `http_request_duration_seconds` | histogram | `method`, `route`, `status` | Their duration. Buckets 0.1, 0.5, 1, 2, 5 s |
 | `platform_mq_route_failures_total` | counter | `mq`, `route` | Failed attempts of a queue route |
 | `platform_mq_dead_lettered_total` | counter | `mq`, `route`, `dlq` | Messages a route sent to a dead-letter queue |
@@ -51,7 +51,3 @@ bookings.labels('web').inc();
 ```
 
 `prometheus` exports `Counter`, `Gauge`, `Histogram` and `Registry`. Metrics registered in `globalPrometheusRegistry` appear under `/metrics`.
-
-## Known limits
-
-- **High cardinality:** the `route` label of the HTTP metrics is the request path as it arrived (`/orders/4711`), not the route pattern (`/orders/:id`). Behind routes with IDs in their path, it creates one series per ID. Aggregate it away in Prometheus (`sum without (route)`), or drop it in your scrape configuration.

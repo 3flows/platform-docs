@@ -26,7 +26,7 @@ admins:
 
 ## Endpoints
 
-`summary`, `platform`, `configuration`, `services`, `entities`, `domains`, `ontologies`, `graphqls` (all `GET`), and `reload` (`POST`).
+`summary`, `platform`, `manifest`, `configuration`, `services`, `entities`, `domains`, `ontologies`, `graphqls` (all `GET`), and `reload` (`POST`). `manifest` is what `inspect()` returns: see [`inspect()` and the manifest](../reference/inspect.md).
 
 `domains` describes the domains with their entities, keys and relationships. `ontologies` lists the [ontology projections](./ontologies.md) and where they're served.
 
