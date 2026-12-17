@@ -135,6 +135,7 @@ const sidebars = {
         'configuration/crypto',
         'configuration/policies',
         'configuration/artifacts',
+        'configuration/journals',
         'configuration/pipelines-and-flows',
         'configuration/admins',
         'configuration/mqs',
