@@ -3,7 +3,7 @@
 The `artifacts` section configures sources of **signed artifacts**: configuration a control plane signs and cells take (a model catalog, routing tables, feature flags, tenant settings). Platform checks, versions and activates; the consumer only checks its content and compiles it.
 
 :::info Preview
-`artifacts` needs a `@3flows/platform` `next` build after `0.9.6-next.1`.
+`artifacts` needs `@3flows/platform` `0.9.6-next.2` or later (the `next` tag).
 :::
 
 ```yaml

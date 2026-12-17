@@ -302,4 +302,4 @@ If you already run a `0.9.0-next` build, switch the dependency from `next` to `^
 | `0.9.4-next.17` | `weare`'s key id (`kid`) is the JWK thumbprint. Its key is new at every start anyway | Nothing |
 | `0.9.4-next.17` | A `crypto` section: post-quantum key exchange and signatures, opt-in. Without it, nothing changes | Optional: [`crypto`](../configuration/crypto.md) |
 | `0.9.4-next.20` | `authorized()` of a service without policies is `false` (it was `true`). A configured Rego `entrypoint` that isn't in the WebAssembly fails startup | List the policies a service asks under `services[].policies`. See [`policies`](../configuration/policies.md) |
-| After `0.9.6-next.1` | A policy bundle is a signed artifact: its signed payload has `type` and `content: { policies }`. A bundle signed before is refused (`policy-bundle-invalid`) | Sign it again (`platform-policy-bundle build`) |
+| `0.9.6-next.2` | A policy bundle is a signed artifact: its signed payload has `type` and `content: { policies }`. A bundle signed before is refused (`policy-bundle-invalid`) | Sign it again (`platform-policy-bundle build`) |
