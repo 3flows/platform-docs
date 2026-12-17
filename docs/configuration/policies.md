@@ -173,7 +173,7 @@ openssl pkey -in platform.key -pubout -out platform.pub
 npx platform-policy-bundle build bundle.yml --key platform.key --out gateway.jws
 ```
 
-In code: `buildPolicyBundle`, `signPolicyBundle`, `verifyPolicyBundle`. A bundle is a JWS of type `platform-policy-bundle+jws`, signed with the algorithm of its key as [`crypto.signatures`](./crypto.md) allows.
+In code: `buildPolicyBundle`, `signPolicyBundle`, `verifyPolicyBundle`. A bundle is a [signed artifact](./artifacts.md) of type `platform-policy-bundle` (JWS type `platform-policy-bundle+jws`), its policies the content, signed with the algorithm of its key as [`crypto.signatures`](./crypto.md) allows.
 
 ### When a bundle is activated
 
