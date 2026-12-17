@@ -25,7 +25,7 @@ kvs:
 ## Atomic operations
 
 :::info Preview
-`increment` and `compareAndSet` need a `@3flows/platform` `next` build after `0.9.6-next.0`.
+`increment` and `compareAndSet` need `@3flows/platform` `0.9.6-next.1` or later (the `next` tag).
 :::
 
 ```ts
