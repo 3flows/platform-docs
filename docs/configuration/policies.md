@@ -2,10 +2,6 @@
 
 The `policies` section configures policy engines. A service asks the policies it lists (`services[].policies`) for a **decision**: an effect, and where it permits, under which constraints and obligations.
 
-:::info Preview
-Structured decisions need `@3flows/platform` `0.9.4-next.20` or later (the `next` tag). Before, a policy answered `authorized()` only.
-:::
-
 ```yaml
 services:
   - name: GatewayService
@@ -74,7 +70,7 @@ policies:
       model-alias: Gateway::ModelAlias
 ```
 
-Cedar needs `@3flows/platform` `0.9.4-next.21` or later. The application adds `@cedar-policy/cedar-wasm` (`yarn add @cedar-policy/cedar-wasm`); Platform loads it only where a `cedar` policy is configured.
+The application adds `@cedar-policy/cedar-wasm` (`yarn add @cedar-policy/cedar-wasm`); Platform loads it only where a `cedar` policy is configured.
 
 Cedar answers allow or deny. What a decision carries beyond that comes from the annotations of the policies that decided it, one annotation per key:
 
@@ -110,7 +106,7 @@ when { context has effort && context.effort == "off" };
 
 ## Signed policy bundles
 
-Instead of files, a policy can take its content from a **signed, versioned bundle**, read from blob storage or an address and refreshed (`@3flows/platform` `0.9.4-next.22` or later):
+Instead of files, a policy can take its content from a **signed, versioned bundle**, read from blob storage or an address and refreshed:
 
 ```yaml
 instance:
@@ -149,7 +145,7 @@ services:
 | `scope` | Who this instance is. Defaults to `instance.labels.tenant` and `instance.labels.cell` |
 | `requireScope` | What a bundle of this source must name: a tenant's own `[tenant, cell]` |
 | `minVersion` | The lowest version taken, also after a restart |
-| `remember` | `{ kv: <kvs name> }` (`0.9.4-next.23` or later): where the highest version activated is kept. After a restart nothing below it is taken, nor another bundle with the same version. Use a KV the instances share (Redis); where it can't be read, nothing is activated |
+| `remember` | `{ kv: <kvs name> }`: where the highest version activated is kept. After a restart nothing below it is taken, nor another bundle with the same version. Use a KV the instances share (Redis); where it can't be read, nothing is activated |
 
 ### Building one
 

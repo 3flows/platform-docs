@@ -24,6 +24,19 @@ const config = {
     locales: ['en']
   },
 
+  plugins: [
+    [
+      '@docusaurus/plugin-client-redirects',
+      {
+        // Pages only the preview has: their addresses without /next/ (as announced) lead there.
+        redirects: ['crypto', 'policies', 'artifacts', 'journals', 'kvs'].map((page) => ({
+          from: `/docs/configuration/${page}`,
+          to: `/docs/next/configuration/${page}`
+        }))
+      }
+    ]
+  ],
+
   presets: [
     [
       'classic',
@@ -31,7 +44,13 @@ const config = {
         docs: {
           sidebarPath: require.resolve('./sidebars.js'),
           routeBasePath: 'docs',
-          editUrl: 'https://github.com/3flows/platform-docs/tree/main/'
+          editUrl: 'https://github.com/3flows/platform-docs/tree/main/',
+          // The released version is the default (/docs/…); the preview of the next one is /docs/next/….
+          lastVersion: '0.9',
+          versions: {
+            current: { label: 'next (preview)', path: 'next', banner: 'unreleased' },
+            '0.9': { label: '0.9', path: '' }
+          }
         },
         blog: false,
         theme: {
@@ -58,6 +77,7 @@ const config = {
         { to: '/docs/tutorial', label: 'Tutorial', position: 'left' },
         { to: '/docs/why', label: 'Why', position: 'left' },
         { type: 'docSidebar', sidebarId: 'platformSidebar', position: 'left', label: 'Docs' },
+        { type: 'docsVersionDropdown', position: 'right' },
         { href: 'https://github.com/3flows/platform-samples', label: 'Samples', position: 'right' },
         { href: 'https://github.com/3flows/platform', label: 'GitHub', position: 'right' }
       ]

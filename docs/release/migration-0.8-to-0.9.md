@@ -298,9 +298,3 @@ If you already run a `0.9.0-next` build, switch the dependency from `next` to `^
 | After `next.21` | An MCP service without `handlers` exposes only the handlers that are marked as tools, if it has any | List `handlers` where you relied on "all" |
 | After `next.21` | GraphQL input enums have type names of their own | Check queries that name these types |
 | After `next.21` | Pipeline and flow timers follow the same ownership as `timers`: singleton, when there's a `DEFAULT` coordinator | Nothing |
-| `0.9.4-next.17` | `HttpClient.data(string)` sends the string as it is with `application/json`, no longer as a JSON string in quotes | Pass an object where you relied on the quoting |
-| `0.9.4-next.17` | `weare`'s key id (`kid`) is the JWK thumbprint. Its key is new at every start anyway | Nothing |
-| `0.9.4-next.17` | A `crypto` section: post-quantum key exchange and signatures, opt-in. Without it, nothing changes | Optional: [`crypto`](../configuration/crypto.md) |
-| `0.9.4-next.20` | `authorized()` of a service without policies is `false` (it was `true`). A configured Rego `entrypoint` that isn't in the WebAssembly fails startup | List the policies a service asks under `services[].policies`. See [`policies`](../configuration/policies.md) |
-| `0.9.6-next.2` | A policy bundle is a signed artifact: its signed payload has `type` and `content: { policies }`. A bundle signed before is refused (`policy-bundle-invalid`) | Sign it again (`platform-policy-bundle build`) |
-| `0.9.6-next.3` | An `Authorization` header in `remotes[].headers` or `options.headers` beside a workload identity is an error (`SERVICE_AUTHORIZATION_CONFLICT`). Before, it replaced the workload's token silently | Remove the header, or set `propagation.serviceCalls: none` for the service that calls with its own token |

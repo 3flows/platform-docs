@@ -47,7 +47,7 @@ The same code now calls `PaymentsService` over JSON-RPC. The remote platform mus
 |---|---|
 | `name` | Service name used in `service(name)` |
 | `url` | JSON-RPC endpoint of the remote platform |
-| `http` | Base address of its HTTP routes, for `.http()` calls (`0.9.6-next.3` or later) |
+| `http` | Base address of its HTTP routes, for `.http()` calls |
 | `headers` | Optional HTTP headers. Not `Authorization` where the caller has a workload identity: it sends its own |
 | `timeout` | Optional timeout in milliseconds |
 

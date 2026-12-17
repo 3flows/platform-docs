@@ -2,8 +2,8 @@
 
 The `journals` section configures **append-only journals**: logs whose entries can't be changed or removed, and where an attempt to do so anyway is found. For audit trails, bookings (GoBD), and every action of an agent that has an effect.
 
-:::info Preview
-`journals` needs `@3flows/platform` `0.9.6-next.3` or later (the `next` tag). This is phase 1: Merkle tree, producer signatures, signed checkpoints, MongoDB. WORM segments, HSM signers and witnesses follow.
+:::info What's there
+Merkle tree, producer signatures, signed checkpoints, MongoDB. WORM segments, HSM signers and witnesses follow.
 :::
 
 ```yaml

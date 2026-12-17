@@ -24,10 +24,6 @@ kvs:
 
 ## Atomic operations
 
-:::info Preview
-`increment` and `compareAndSet` need `@3flows/platform` `0.9.6-next.1` or later (the `next` tag).
-:::
-
 ```ts
 // A counter of a rate-limit window: a new key gets the ttl, an existing one keeps the time it has left.
 const count = await kv().bracket('rate').key(`${user}:${minute}`).ttl(60_000).increment();

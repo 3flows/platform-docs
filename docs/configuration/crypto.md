@@ -2,8 +2,8 @@
 
 The `crypto` section decides how the process protects what it sends: the key exchange of its TLS connections, and the signatures of the tokens it makes and checks. Both can be post-quantum: hybrid ML-KEM key exchange (FIPS 203) and ML-DSA signatures (FIPS 204).
 
-:::info Preview
-`crypto` needs `@3flows/platform` `0.9.4-next.17` or later (the `next` tag), Node.js 24 or later, and OpenSSL 3.5 (which Node 24 brings).
+:::info Requirements
+Node.js 24 or later, with OpenSSL 3.5 (which Node 24 brings).
 :::
 
 ```yaml

@@ -31,6 +31,10 @@ https:
 | `vaults` | Secret stores. Resolve `$vault` references before anything else starts |
 | `connectors` | External applications, such as Slack: operations, inbound events, retries and dead letters |
 | `identities`, `idps` | Signing workload tokens, and verifying user and workload tokens |
+| `crypto` | Post-quantum key exchange (TLS) and signatures, and how strictly they hold |
+| `policies`, `policyBundles` | Policy engines (Rego, Cedar) that decide, and signed bundles of their content |
+| `artifacts` | Signed, versioned configuration from a control plane |
+| `journals` | Append-only, tamper-evident logs |
 | `admins` | The admin (control-plane) API |
 | `pipelines` | Data pipelines to start |
 | `flows` | Flows to start, and where their runs are kept |

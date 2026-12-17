@@ -84,7 +84,12 @@ const sidebars = {
       type: 'category',
       label: 'Release notes',
       collapsed: false,
-      items: ['release/whats-new-0.9', 'release/migration-0.8-to-0.9']
+      items: [
+        'release/whats-new-0.9.6',
+        'release/migration-0.9-to-0.9.6',
+        'release/whats-new-0.9',
+        'release/migration-0.8-to-0.9'
+      ]
     },
     {
       type: 'category',
