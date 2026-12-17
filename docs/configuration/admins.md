@@ -30,7 +30,7 @@ admins:
 
 `domains` describes the domains with their entities, keys and relationships. `ontologies` lists the [ontology projections](./ontologies.md) and where they're served.
 
-In code, `Platform.inspect()` returns the runtime manifest, a typed description of the same platform, including every handler's contracts, the providers and the connectors. See [Platform runtime](../concepts/platform-runtime.md#inspecting-a-running-platform).
+In code, `Platform.inspect()` returns the runtime manifest, a typed description of the same platform, including every handler's contracts, the providers and the connectors. See [Platform runtime](../concepts/platform-runtime.md#inspecting-a-running-platform), and [`inspect()` and the manifest](../reference/inspect.md) for every section.
 
 :::caution
 Protect the admin API with `auth`, or attach it to an internal-only HTTP server, before using it in production.

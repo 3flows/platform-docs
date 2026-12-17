@@ -1,0 +1,81 @@
+---
+title: Command-line tools
+---
+
+# Command-line tools
+
+`@3flows/platform` installs three tools for signing and checking outside a running application: in a control plane's pipeline, or on an auditor's machine.
+
+```sh
+yarn platform-artifact verify --type model-catalog --keys catalog-keys.pem catalog.jws
+npx platform-journal verify --export audit.json --keys checkpoint-keys.pem
+```
+
+Keys are PEM files. A private key's type decides the algorithm: ML-DSA-44/65/87, Ed25519, P-256 or RSA (and P-384 for journal checkpoints). Several public keys can be concatenated in one file, which is how a key rotation works.
+
+## `platform-artifact`
+
+Signs and checks [signed artifacts](../configuration/artifacts.md).
+
+```sh
+platform-artifact sign    --key private.pem --manifest artifact.yml [--out artifact.jws] [--version 8] [--signatures require]
+platform-artifact verify  --type <type> --keys public.pem artifact.jws [--signatures require]
+platform-artifact inspect artifact.jws
+```
+
+| Command | Does |
+|---|---|
+| `sign` | Builds an artifact from a manifest (see [Signing](../configuration/artifacts.md#signing)) and signs it. Without `--out`, the JWS goes to stdout. `--version` overrides the manifest's version |
+| `verify` | Checks the signature, type, validity and form, as a cell does. Prints `{ valid, hash, algorithm, keyId, envelope }` without the content |
+| `inspect` | Prints the header and envelope **without checking anything** (`verified: false`) |
+
+`--signatures off|prefer|require` applies a `crypto.signatures` mode: under `require`, signing with or accepting a classical key fails.
+
+**Exit codes:** `0` success; `1` anything else, with the reason on stderr.
+
+## `platform-policy-bundle`
+
+Builds a signed [policy bundle](../configuration/policies.md#signed-policy-bundles).
+
+```sh
+platform-policy-bundle build bundle.yml --key private.pem [--out gateway.jws] [--version 43]
+```
+
+It compiles every policy before signing, the way a cell will: a Rego entrypoint that isn't in the WebAssembly, or Cedar policies that don't fit their schema, fail here, not in production. See [Building one](../configuration/policies.md#building-one) for the manifest.
+
+**Exit codes:** `0` success; `1` anything else, with the reason on stderr.
+
+## `platform-journal`
+
+Checks a [journal](../configuration/journals.md) offline, without the runtime that wrote it, as an auditor does.
+
+```sh
+platform-journal verify --export audit.json --keys checkpoint-keys.pem \
+    [--producers producer-keys.pem] [--require-producers] [--known-size 4711] [--signatures require]
+```
+
+| Option | |
+|---|---|
+| `--export` | What `journal.export()` produced: `{ journal, entries, checkpoints }` |
+| `--keys` | The checkpoint keys you trust, pinned by **you**, not taken from the export. Every algorithm among them must have signed every checkpoint |
+| `--producers` | The producers' public keys: each entry's signature is checked against them |
+| `--require-producers` | An entry without a producer signature is a problem |
+| `--known-size` | The size you saw before: a shorter journal is a problem (it was cut) |
+| `--signatures require` | Only post-quantum signatures count |
+
+It checks:
+- every entry's canonical form, leaf and producer signature;
+- that the sequence has no gaps;
+- every checkpoint: all of its signatures, that its root is the root of the entries before it, and its link to the previous one.
+
+It prints:
+
+```json
+{ "ok": false, "journal": "bookings", "size": 4711, "checkpoints": 48,
+  "lastCheckpoint": { "size": 4700, "root": "…", "at": "…" },
+  "problem": { "reason": "the producer signature of entry 812 is wrong", "sequence": 812 } }
+```
+
+`problem` names the first entry or checkpoint that isn't as it should be.
+
+**Exit codes:** `0` the journal is intact; `1` it isn't (see `problem`); `2` wrong usage or an unreadable file.

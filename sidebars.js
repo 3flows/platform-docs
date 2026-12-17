@@ -97,6 +97,7 @@ const sidebars = {
       collapsed: true,
       items: [
         'concepts/platform-runtime',
+        'concepts/security-model',
         'concepts/services-and-routes',
         'concepts/domain-model',
         'concepts/data-pipelines',
@@ -118,6 +119,18 @@ const sidebars = {
         'guides/mq-idempotency',
         'guides/email-and-sms-idempotency',
         'guides/deployment'
+      ]
+    },
+    {
+      type: 'category',
+      label: 'Reference',
+      collapsed: true,
+      items: [
+        'reference/http-client',
+        'reference/errors',
+        'reference/metrics',
+        'reference/cli',
+        'reference/inspect'
       ]
     },
     {

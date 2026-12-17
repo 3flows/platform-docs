@@ -13,7 +13,7 @@ sidebar_label: What's new in 0.9.6
 yarn add @3flows/platform@next
 ```
 
-Upgrading from 0.9? The [migration guide](./migration-0.9-to-0.9.6.md) lists the three behaviour changes.
+How the pieces fit together is on [Security model](../concepts/security-model.md). Upgrading from 0.9? The [migration guide](./migration-0.9-to-0.9.6.md) lists the three behaviour changes.
 
 ## The short version
 

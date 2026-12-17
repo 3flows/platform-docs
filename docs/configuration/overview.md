@@ -95,3 +95,7 @@ sqls:
 ```
 
 `$vault` references are resolved after the vaults start and before any other service does. Resolved values are redacted wherever the platform shows its configuration. See [`vaults`](./vaults.md).
+
+## Validation
+
+The configuration is validated when it loads, and again once `$vault` references are resolved. An error fails startup and lists every issue with its path and code. See [Error and validation codes](../reference/errors.md#configuration-validation).
