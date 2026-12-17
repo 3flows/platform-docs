@@ -56,13 +56,13 @@ Timer triggers declared with `.on.timer(cron)` start and stop with the pipeline 
 
 A flow can override where its runs are written with `.state().doc().db(...).collection(...)`. Resuming always reads from `flows.state`, so flows that wait should use it. Without any state, a flow still runs and reports, but it can't be resumed after a wait.
 
-Resume a waiting flow from any service with the `flows` service:
+Resume a waiting flow from a handler through its context:
 
 ```ts
-await Platform.get<Flows>('flows').resume({ event: 'referrals.reviewed', correlation: runId, payload: { accepted: true } });
+await trigger.context.flows().resume({ event: 'referrals.reviewed', correlation: runId, payload: { accepted: true } });
 ```
 
-In a process with more than one runtime, `trigger.context.platform().get<Flows>('flows')` reaches the `flows` service of the runtime that owns the handler.
+It reaches the `flows` service of the runtime that owns the handler, also in a process with several runtimes. A handler runs a pipeline the same way: `trigger.context.pipeline('referral-import').run({ input })`. `Platform.get<Flows>('flows')` still works, but reaches into the platform's internals.
 
 ## Steps
 
