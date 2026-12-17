@@ -76,6 +76,12 @@ const sidebars = {
             'tutorial/workload-identity'
           ]
         },
+        {
+          type: 'category',
+          label: 'Part 7: Govern it',
+          collapsed: false,
+          items: ['tutorial/cancel-by-the-rules', 'tutorial/keep-a-record', 'tutorial/post-quantum']
+        },
         'tutorial/whats-next'
       ]
     },

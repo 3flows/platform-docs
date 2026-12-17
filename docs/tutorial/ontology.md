@@ -187,7 +187,7 @@ curl -X POST localhost:3000/ontology/plan -H 'Content-Type: application/json' \
 | `POST /ontology/plan` | A deterministic plan for an intent. It describes the steps; it doesn't execute anything |
 
 :::note
-GraphQL doesn't pick up the descriptions yet; `__type` still says `null`. The ontology is where meaning lives. Search (`/ontology/query` with `"select": "concepts"`) matches names and field names, not aliases.
+GraphQL picks up the descriptions too: `__type` now says what a customer and its phone number are. Aliases, examples, natural keys and relationships are only in the ontology, which is where meaning lives. Search (`/ontology/query` with `"select": "concepts"`) matches names and field names, not aliases.
 :::
 
 ## What you learned

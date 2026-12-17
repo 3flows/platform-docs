@@ -7,10 +7,8 @@ sidebar_label: What's new in 0.9.6
 
 0.9 brought into the platform what every application otherwise writes itself: contracts, the model, pipelines, flows, connectors, vaults, and calls between processes. 0.9.6 takes the next step: **governance and trust**. It covers who may do what, under which conditions; configuration that a control plane signs and cells check; logs whose entries can't be changed unnoticed; and cryptography that holds up against future quantum computers (post-quantum ready, preview).
 
-0.9.6 isn't released yet. Preview builds are published under the `next` tag:
-
 ```sh
-yarn add @3flows/platform@next
+yarn add @3flows/platform@^0.9.6
 ```
 
 How the pieces fit together is on [Security model](../concepts/security-model.md). Upgrading from 0.9? The [migration guide](./migration-0.9-to-0.9.6.md) lists the three behaviour changes.
@@ -126,6 +124,7 @@ See [Service-to-service calls](../guides/service-to-service-calls.md#http-routes
 | Health | A service is unhealthy only because of the providers it uses, not every provider of the application |
 | Metrics | The HTTP metrics label the route as declared, so an ID in a path no longer creates a series |
 | Admin API | `GET <path>/api/manifest`: the whole manifest, for a control plane |
+| Problem responses | `code` (the error's code) and, for invalid input, `errors` with paths and messages, as RFC 9457 extension members |
 
 ## Known limits
 

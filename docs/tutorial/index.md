@@ -94,6 +94,16 @@ The same code, in more than one process.
 | [25. Discovery](./discovery.md) | The URL in the caller's YAML | Moving a service redeploys its callers | `registries` and `discovery` |
 | [26. Workload identity](./workload-identity.md) | Trust the network | Anyone who can reach notifications can text anyone | `identities` and `idps` |
 
+### Part 7: Govern it
+
+Who may do what, a record nobody can change unnoticed, and cryptography for tomorrow. Back in one process.
+
+| Chapter | The obvious way | Where it breaks | Concept |
+|---|---|---|---|
+| [27. Cancel by the rules](./cancel-by-the-rules.md) | An `if` in the handler | Every exception is another `if`, and nobody remembers to notify the customer | `policies`: decisions with obligations |
+| [28. Keep a record](./keep-a-record.md) | A `history` collection | Anyone with database access can change it, unnoticed | `journals` |
+| [29. Post-quantum ready](./post-quantum.md) | Wait for quantum computers | Traffic recorded today is decrypted tomorrow | `crypto` |
+
 Watch for one recurring theme: more and more chapters need **no code changes at all**. In Part 2, a key replaces a lookup and a few `describe()` calls replace a wiki page. In Part 3, the code that remains is mostly declarations. Parts 5 and 6 change no application code at all.
 
 ## The samples

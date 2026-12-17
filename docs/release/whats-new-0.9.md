@@ -233,7 +233,7 @@ Every chapter of the tutorial has a tested [sample step](https://github.com/3flo
 
 ## Known limits
 
-- The descriptions of a domain reach the ontology and MCP, but not the GraphQL schema.
+- The descriptions of a domain reach the ontology and MCP, and since 0.9.1 the GraphQL schema too.
 - Resuming a flow goes through the `flows` service: `Platform.get<Flows>('flows').resume(…)`.
 - Discovery resolves a service to one registered instance. It doesn't balance load.
 - A queue message that ends in a dead-letter queue isn't logged by the platform. Give every dead-letter queue a route that logs and keeps what arrives, as in [chapter 6](../tutorial/dont-block-booking.md).

@@ -8,7 +8,7 @@ sidebar_label: Migration 0.9 → 0.9.6
 Most of 0.9.6 is new and opt-in. Without the new sections (`crypto`, `policies`, `policyBundles`, `artifacts`, `journals`), an application behaves as before, with three exceptions. Check each one before you upgrade.
 
 ```sh
-yarn add @3flows/platform@next   # 0.9.6 is a preview until it's released
+yarn up @3flows/platform@^0.9.6
 ```
 
 ## Behaviour changes
@@ -54,6 +54,8 @@ A policy bundle is now a [signed artifact](../configuration/artifacts.md). Its s
 
 | Change | Do |
 |---|---|
+| A problem's `title` is the HTTP reason phrase (`Conflict`); the error's code is in `code`. Before, `title` was the code of a `PlatformError` | Read `code` |
+| HTTP responses no longer carry `RateLimit-*` headers: they had fixed values, and nothing was limited | Nothing, unless something read them |
 | `HttpClient.data(string)` sends the string as it is. Before, it sent it as a JSON string in quotes. Buffers, streams, `URLSearchParams`, `FormData` and `Blob` are sent as they are, too | Pass an object where you relied on the quoting |
 | Platform makes every HTTP request through `HttpClient`, with the caller's `traceparent`. A lint rule forbids the global `fetch` in Platform's own code | Nothing. In your code, prefer `this.http()`, and give libraries `asFetch()` |
 | `weare`'s key id (`kid`) is the JWK thumbprint | Nothing: its key is new at every start anyway |

@@ -118,14 +118,19 @@ curl -X POST localhost:3000/bookAppointment -H 'Content-Type: application/json' 
 ```json
 {
   "type": "about:blank",
-  "title": "INVALID_INPUT",
+  "title": "Bad Request",
   "status": 400,
   "detail": "Invalid input for handler bookAppointment",
-  "instance": "/bookAppointment"
+  "instance": "/bookAppointment",
+  "code": "INVALID_INPUT",
+  "errors": [
+    { "path": "phone", "message": "Invalid input: expected string, received undefined" },
+    { "path": "at", "message": "Invalid ISO datetime" }
+  ]
 }
 ```
 
-Bob isn't stored. JSON-RPC callers get the same contract, with the details of what's wrong:
+Bob isn't stored. `code` says what went wrong, and `errors` says where, never with the values that were sent. JSON-RPC callers get the same contract, with the details of what's wrong:
 
 ```sh
 curl -X POST localhost:3000/.jsonrpc -H 'Content-Type: application/json' \

@@ -4,7 +4,27 @@ title: Error and validation codes
 
 # Error and validation codes
 
-Platform errors are `PlatformError`s, with a `code`, an HTTP `status` and optional `details`. Over HTTP they're answered as `application/problem+json`. Over JSON-RPC and `service(name)` calls, the caller gets the same code and status.
+Platform errors are `PlatformError`s, with a `code`, an HTTP `status` and optional `details`. Over JSON-RPC and `service(name)` calls, the caller gets the same code and status. Over HTTP they're answered as an RFC 9457 problem (`application/problem+json`):
+
+```json
+{
+    "type": "about:blank",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "the slot was taken in between",
+    "instance": "/appointments/a-1",
+    "code": "SLOT_TAKEN"
+}
+```
+
+| Member | |
+|---|---|
+| `title` | The HTTP reason phrase of the status |
+| `detail` | The error's message |
+| `code` | The `PlatformError`'s code. Absent for other errors. Read this, not `title` |
+| `errors` | For invalid input (`INVALID_INPUT`) only: `[{ path, message }]`, such as `messages.0.role`. Never the values sent |
+
+`service(name).http()` turns a problem back into a `PlatformError` with its `code`, `status` and `detail`.
 
 ```ts
 try {

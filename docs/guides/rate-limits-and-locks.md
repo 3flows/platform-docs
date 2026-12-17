@@ -35,7 +35,7 @@ async book(input: Booking, trigger: Trigger) {
 - A fixed window allows up to twice the limit across a window boundary. Where that matters, count the current and the previous window and weight them (a sliding window), or use a smaller window.
 
 :::note No built-in limit yet
-Platform's HTTP servers send `RateLimit-*` headers, but don't limit yet: the values are placeholders. Limit in the handler, as shown here, or at the gateway in front.
+Platform's HTTP servers have no rate limit of their own. Limit in the handler, as shown here, or at the gateway in front.
 :::
 
 ## A quota
