@@ -31,6 +31,7 @@ kvs:
 ```ts
 // A counter of a rate-limit window: a new key gets the ttl, an existing one keeps the time it has left.
 const count = await kv().bracket('rate').key(`${user}:${minute}`).ttl(60_000).increment();
+if (count > 10) return trigger.tooManyRequests('10 a minute', 60); // 429 with Retry-After
 
 // A lock: create if absent, release only if it is still ours.
 const won = await kv().bracket('locks').key('nightly-export').ttl(30_000).compareAndSet(null, instanceId);
