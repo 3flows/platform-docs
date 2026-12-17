@@ -93,6 +93,8 @@ const models = await trigger.context.service('ai-gateway').http().get('/v1/model
 - `timeout` covers a stream until its headers are there; `idleTimeout` aborts a stream that sends nothing for so long; `signal` aborts all of it.
 - On the other side, `trigger.signal` is aborted when the caller goes: pass it on to what the handler does upstream.
 
+The whole path, from the streaming route to a browser, is in [Streaming between services](./streaming-between-services.md).
+
 ## Discovery
 
 Use registries and discovery when remote locations shouldn't be wired statically into every consumer. See [Distributed platform](./distributed-platform.md).

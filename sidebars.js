@@ -113,6 +113,12 @@ const sidebars = {
       collapsed: true,
       items: [
         'guides/service-to-service-calls',
+        'guides/streaming-between-services',
+        'guides/post-quantum-rollout',
+        'guides/signed-configuration',
+        'guides/authorization-with-policies',
+        'guides/audit-trails',
+        'guides/rate-limits-and-locks',
         'guides/testing',
         'guides/distributed-platform',
         'guides/singleton-timers',

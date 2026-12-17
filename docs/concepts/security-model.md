@@ -15,7 +15,7 @@ Platform's security features each answer one question:
 | Is the configuration **the one that was intended**? | [Signed artifacts](../configuration/artifacts.md) and policy bundles |
 | Can it be **proven later** what happened? | [Journals](../configuration/journals.md) |
 
-This page shows how they fit together. The reference pages say how to configure each one.
+This page shows how they fit together. The reference pages say how to configure each one, and the guides how to introduce them: [post-quantum](../guides/post-quantum-rollout.md), [signed configuration](../guides/signed-configuration.md), [policies](../guides/authorization-with-policies.md), [audit trails](../guides/audit-trails.md).
 
 ## Principles
 
