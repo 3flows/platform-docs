@@ -128,6 +128,7 @@ const sidebars = {
         'configuration/ontologies',
         'configuration/mcps',
         'configuration/sqls',
+        'configuration/kvs',
         'configuration/vaults',
         'configuration/connectors',
         'configuration/identities',
