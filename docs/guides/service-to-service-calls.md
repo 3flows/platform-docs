@@ -48,6 +48,7 @@ The same code now calls `PaymentsService` over JSON-RPC. The remote platform mus
 | `name` | Service name used in `service(name)` |
 | `url` | JSON-RPC endpoint of the remote platform |
 | `http` | Base address of its HTTP routes, for `.http()` calls |
+| | A remote needs one of `url`, `http` or `discovery`. One with only `http` (an AI gateway) answers `.http()` calls; a JSON-RPC call to it fails with `SERVICE_JSONRPC_UNAVAILABLE` |
 | `headers` | Optional HTTP headers. Not `Authorization` where the caller has a workload identity: it sends its own |
 | `timeout` | Optional timeout in milliseconds |
 
@@ -58,8 +59,7 @@ The same code now calls `PaymentsService` over JSON-RPC. The remote platform mus
 ```yaml
 remotes:
   - name: ai-gateway
-    url: https://gw.cell.internal/ai-gateway/.jsonrpc
-    http: https://gw.cell.internal/ai-gateway
+    http: https://gw.cell.internal/ai-gateway   # HTTP only: no JSON-RPC url needed
     identity:
       audience: ai-gateway
 ```

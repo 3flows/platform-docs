@@ -53,6 +53,7 @@ try {
 |---|---|---|---|
 | `SERVICE_AUTHORIZATION_CONFLICT` | 500 | An `Authorization` header beside a workload identity, which sends its own | Remove the header, or set `propagation.serviceCalls: none` |
 | `SERVICE_HTTP_UNAVAILABLE` | 404, 500 | `service(name).http()` found no HTTP address: 404 when the service isn't found locally, in `remotes` or through discovery; 500 when its remote has no `http` | Set `remotes[].http` |
+| `SERVICE_JSONRPC_UNAVAILABLE` | 500 | A JSON-RPC call (`.method(…)`) to a remote with only `http` | Call it with `.http()`, or give it `url` |
 | `SERVICE_HTTP_NO_BODY` | 502 | `stream()` of an answer without a body | Check the route |
 | `FLOWS_NOT_CONFIGURED` | | `this.flow(...)` without a `flows` section | Add `flows` |
 | `PIPELINE_NOT_DEFINED` | 404 | `this.pipeline(name)` of a pipeline that isn't registered | Register it under `pipelines` |
@@ -160,4 +161,5 @@ The configuration is validated when it loads (`bootstrap`) and again once `$vaul
 | `artifact-remember-kv-missing` | `…remember.kv` | A `kvs` entry that isn't configured |
 | `journal-entity-read-only` | `graphqls[i].entities[j].operations` | A journal's entity with operations other than `get`, `find`, `count` |
 | `invalid_url` | `remotes[i].http` | Not an absolute http(s) URL |
+| `remote-address-missing` | `remotes[i]` | None of `url`, `http`, `discovery` |
 | `remote-authorization-conflict` | `remotes[i].headers` | An `Authorization` header beside a workload identity |
