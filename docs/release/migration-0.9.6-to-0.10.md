@@ -145,7 +145,7 @@ handler('cancelAppointment')
 | `tool.readOnly`, `tool.destructive` | `.reads()`, `.destroys()` (`.tool` can still say otherwise) |
 | `attachHandlerMetadata(handler, { tool })` | `.tool({ … })` |
 | `getHandlerMetadata(handler)?.tool` | unchanged; it adds `readOnly`, `destructive`, `requiresConfirmation` from what the handler does |
-| `handler.options` | `handler.effect`, `handler.idempotent`, `handler.errors`, `handler.deprecated` |
+| `handler.options` | `handler.effect`, `handler.idempotent`, `handler.errors` |
 | `handlers = () => [ … ]` | `handlers() { return [ … ]; }` (the property still works) |
 | `trigger.setReadable(stream, meta)` in a handler | `.file()`, returning `{ stream \| buffer, name, type, size? }` |
 
@@ -162,6 +162,14 @@ handler('cancelAppointment')
 - JSON-RPC validates the answer now, as HTTP did (`INVALID_OUTPUT`).
 - A file answer over HTTP has `Content-Disposition: attachment; filename="…"`.
 - `Service.call` is a method.
+
+## Removed without replacement
+
+0.10 deprecates nothing: what is gone is gone.
+
+| 0.9.6 | 0.10 |
+|---|---|
+| `Configuration.instance(path)`, `Configuration.read(path)`, `Configuration.reset()` | `Configuration.parse(readFileSync(path, 'utf8'))`; the runtime loads its own through its configuration provider |
 
 ## Experimental
 

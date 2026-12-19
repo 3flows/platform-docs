@@ -47,7 +47,7 @@ Tool names default to `<Service>_<handler>`. The tool's input schema is the hand
 
 A package can mark handlers as tools in code, with `.tool({ … })` in the [handler's chain](../concepts/services-and-routes.md#handlers): a tool name, a description, schemas, `grounded` fields, and hints such as `requiresConfirmation`. The MCP server uses them as defaults; what's written under `handlers` in YAML wins.
 
-The hints come from what the handler does, where `.tool` doesn't say otherwise: `.reads()` is `readOnlyHint` and `idempotentHint`, `.destroys()` is `destructiveHint` with `requiresConfirmation`, `.idempotent()` is `idempotentHint`. The tool's description ends with the codes it declares (`It fails with: SLOT_TAKEN.`) and, for a `.deprecated(reason)` handler, the reason.
+The hints come from what the handler does, where `.tool` doesn't say otherwise: `.reads()` is `readOnlyHint` and `idempotentHint`, `.destroys()` is `destructiveHint` with `requiresConfirmation`, `.idempotent()` is `idempotentHint`. The tool's description ends with the codes it declares (`It fails with: SLOT_TAKEN.`).
 
 For a service **without** `handlers` in YAML:
 
