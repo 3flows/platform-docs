@@ -91,6 +91,7 @@ const sidebars = {
       label: 'Release notes',
       collapsed: false,
       items: [
+        'release/migration-0.9.6-to-0.10',
         'release/whats-new-0.9.6',
         'release/migration-0.9-to-0.9.6',
         'release/whats-new-0.9',
