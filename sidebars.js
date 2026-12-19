@@ -143,6 +143,7 @@ const sidebars = {
         'reference/errors',
         'reference/metrics',
         'reference/cli',
+        'reference/codemod',
         'reference/inspect'
       ]
     },

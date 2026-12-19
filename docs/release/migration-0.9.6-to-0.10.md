@@ -6,8 +6,7 @@ sidebar_label: Migration 0.9.6 → 0.10
 # Migrating from 0.9.6 to 0.10
 
 0.10 makes Platform's API one language before 1.0. It is breaking on purpose, once: every rename below is a compile
-error or a validation error that names the new form, never a silent change. A codemod (`npx platform-codemod 0.10`, with
-phase 3 of 0.10) will rewrite most of it; this page lists everything, for review.
+error or a validation error that names the new form, never a silent change. [`npx platform-codemod 0.10`](../reference/codemod.md) rewrites most of it; this page lists everything, for review.
 
 0.10 is in preview (`next`); this guide grows with each phase.
 
@@ -103,6 +102,66 @@ A policy's own codes (Rego, Cedar) and OAuth's (`invalid_grant`) are not Platfor
 - Code that caught `ReferenceError`, `TypeError` or `RangeError` from Platform checks the code instead:
   `error instanceof PlatformError && error.code === 'NOT_FOUND'` (or `isNotFound(error)`).
 - A test that expected `Tool call failed: invalid input` expects `INVALID_INPUT: Invalid input for MCP tool <name>`.
+
+## Handlers
+
+A handler is a chain, and its answer is what it returns. The positional form doesn't compile any more.
+
+```ts
+// 0.9.6
+handler('cancelAppointment', t.object({ id: t.string() }), Cancelled, async ({ id }, trigger) => {
+    const found = await Appointments.findById(id);
+    if (!found) return trigger.notFound(`There is no appointment ${id}`);
+    await found.delete();
+    await trigger.ok({ id, cancelled: true });
+}, 'Cancel an appointment', { retry: 'safe' });
+
+// 0.10
+handler('cancelAppointment')
+    .describe('Cancel an appointment')
+    .input(t.object({ id: t.string() }))
+    .output(Cancelled)
+    .destroys()
+    .idempotent()
+    .errors({ NOT_FOUND: 404 })
+    .do(async ({ id }, { fail }) => {
+        const found = await Appointments.findById(id);
+        if (!found) return fail('NOT_FOUND', `There is no appointment ${id}`);
+        await found.delete();
+        return { id, cancelled: true };
+    });
+```
+
+| 0.9.6 | 0.10 |
+|---|---|
+| `handler(name, input, output, fn, description?, options?)` | `handler(name).describe(…).input(…).output(…).do(fn)` ([handlers](../concepts/services-and-routes.md#handlers)) |
+| `trigger.ok(x)` | `return x` |
+| `trigger.error(new PlatformError(m, 'C', s))`, `trigger.notFound(m)` | `fail('C', m)` with `.errors({ C: s })`; `fail('NOT_FOUND', m)` with `NOT_FOUND: 404` |
+| `trigger.tooManyRequests(message, seconds)` | `tooManyRequests(seconds, message)` |
+| `trigger.context`, `trigger.signal`, `trigger.timeout` in a handler | `context`, `signal`, `timeout` of the call: `.do(async (input, { context }) => …)` |
+| `t.object({}).optional()`, `t.void()` as input | no `.input()` |
+| `t.void()` as output | no `.output()` |
+| `{ retry: 'safe' }` | `.idempotent()` |
+| `tool.readOnly`, `tool.destructive` | `.reads()`, `.destroys()` (`.tool` can still say otherwise) |
+| `attachHandlerMetadata(handler, { tool })` | `.tool({ … })` |
+| `getHandlerMetadata(handler)?.tool` | unchanged; it adds `readOnly`, `destructive`, `requiresConfirmation` from what the handler does |
+| `handler.options` | `handler.effect`, `handler.idempotent`, `handler.errors`, `handler.deprecated` |
+| `handlers = () => [ … ]` | `handlers() { return [ … ]; }` (the property still works) |
+| `trigger.setReadable(stream, meta)` in a handler | `.file()`, returning `{ stream \| buffer, name, type, size? }` |
+
+**Watch out:**
+
+- A handler that doesn't say whether it `reads()`, `changes()` or `destroys()` gets a warning at startup; under
+  `triggering.strict` the runtime doesn't start.
+- A flow step with `retry` over a handler of the same runtime that changes something and isn't `idempotent()`: a
+  warning; under `triggering.strict`, an error.
+- `do` takes an `async` function.
+- Write `return fail(…)` where TypeScript should know the value is there afterwards.
+- MCP tools of `reads()` handlers have `readOnlyHint` and `idempotentHint`; their descriptions end with the declared
+  codes.
+- JSON-RPC validates the answer now, as HTTP did (`INVALID_OUTPUT`).
+- A file answer over HTTP has `Content-Disposition: attachment; filename="…"`.
+- `Service.call` is a method.
 
 ## Experimental
 

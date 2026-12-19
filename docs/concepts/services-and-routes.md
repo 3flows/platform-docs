@@ -18,15 +18,73 @@ services:
 
 ## Handlers
 
-Handlers are named functions with input and output schemas. They're exposed over HTTP (`POST /<name>`), over JSON-RPC (`POST /.jsonrpc`), and to other services through `service(name).method(...)`.
+Handlers are what a service does, by name: with an input and an answer, each a schema. They're exposed over HTTP
+(`POST /<name>`), over JSON-RPC (`POST /.jsonrpc`), to other services through `service(name).method(...)`, and,
+where configured, as GraphQL fields and MCP tools.
 
 ```ts
-handlers = () => [
-    handler('bookAppointment', BookAppointment, Appointment, async (input, trigger) => {
-        await trigger.ok({ id: randomUUID(), ...input });
-    })
-];
+handlers() {
+    return [
+        handler('rescheduleAppointment')
+            .describe('Move an appointment to another time')
+            .input(Reschedule)
+            .output(Appointment)
+            .changes()
+            .errors({ APPOINTMENT_NOT_FOUND: 404, SLOT_TAKEN: 409 })
+            .do(async ({ id, at }, { context, fail }) => {
+                const appointment = await Appointments.findById(id);
+                if (!appointment) return fail('APPOINTMENT_NOT_FOUND', `There is no appointment ${id}`);
+                if (await taken(at)) return fail('SLOT_TAKEN', `${at} is taken`);
+                return moved(appointment, at);
+            })
+    ];
+}
 ```
+
+**The answer is the return value.** What `do` returns is checked against `.output` and answered; what it throws is
+answered as an error, the same on every transport ([errors](../reference/errors.md)). `do` takes an `async`
+function.
+
+| Step | |
+|---|---|
+| `handler(name)` | Its name: the HTTP path, the JSON-RPC method, the default tool name |
+| `.describe(text)` | What it does, for people and models: OpenAPI, GraphQL, MCP, the ontology |
+| `.input(schema)` | What it takes, enforced. Without: nothing (or `{}`) |
+| `.output(schema)` | What it answers, enforced. Without: nothing, and a returned value is `INVALID_OUTPUT` |
+| `.file()` | Its answer is a file: `do` returns `{ stream \| buffer, name, type, size? }`; HTTP streams it with `Content-Disposition` |
+| `.reads()` · `.changes()` · `.destroys()` | What it does (below). A handler that says none: a warning at startup, an error under `triggering.strict` |
+| `.idempotent()` | Running it twice is running it once: a change that may be retried |
+| `.errors({ CODE: status })` | The codes it fails with: what `fail` takes, OpenAPI's responses, the MCP tool's description |
+| `.tool({ name, grounded, requiresConfirmation, … })` | How it is offered to models ([MCP](../configuration/mcps.md), Intelligence) |
+| `.deprecated(reason)` | It is going away: OpenAPI `deprecated`, the MCP description, a warning on first use |
+| `.do(fn)` | The handler |
+
+Each step returns a copy, so a chain is a template: `const booking = handler('book').input(Booking).output(Appointment)`
+can be finished more than once.
+
+**What `do` gets** beside the input is the call:
+
+| | |
+|---|---|
+| `context` | The [context](#trigger-context): `kv()`, `doc()`, `service(…)`, `policy(…)`, `identity`, `httpContext`, … |
+| `fail(code, message?, details?)` | Throws a `PlatformError` of a code declared in `.errors`, with its status. An undeclared code doesn't compile. Write `return fail(…)`: TypeScript narrows after a `return` |
+| `tooManyRequests(seconds?, message?)` | `TOO_MANY_REQUESTS` (429), over HTTP with `Retry-After` |
+| `signal`, `timeout` | The caller's: it went away, how long it waits |
+
+A `PlatformError` of a code the handler doesn't declare, thrown from deeper down, is answered as it is and logged as
+a warning. Never declared, always possible: `INVALID_INPUT`, `INVALID_OUTPUT`, `INTERNAL_ERROR` and the platform's own
+(`POLICY_DENIED`, `TOO_MANY_REQUESTS`, `NOT_FOUND`, …). The call is a `TriggerLike`: `policy().from(call)` and
+`journal.actor(call)` take it.
+
+**What it does** says how it may be used:
+
+| | `reads()` | `changes()` | `destroys()` |
+|---|---|---|---|
+| MCP | `readOnlyHint`, `idempotentHint` | — | `destructiveHint`, confirmation by default |
+| A flow step with `retry` | fine | with `.idempotent()`, else a warning (an error under `strict`) | the same |
+
+Writing HTTP itself (a status, headers, a redirect, server-sent events) is a route's: routes keep the trigger (below).
+A handler that wrote the response itself through `context.httpContext` has answered: what it returns is not sent.
 
 ## Contracts
 
@@ -35,7 +93,7 @@ A handler's input and output schemas are **contracts**, and the platform enforce
 | Contract | Checked | On failure |
 |---|---|---|
 | Input | Before the handler runs. The handler receives the parsed, typed input | `INVALID_INPUT` (400) with `errors: [{ path, message }]`, never the values sent: a problem over HTTP, `error.data.errors` over JSON-RPC |
-| Output | In `trigger.ok(...)` | HTTP `500` with `title: INVALID_OUTPUT`. The malformed answer is never sent |
+| Output | What `do` returns, before it is answered (on every transport) | `INVALID_OUTPUT` (500). The malformed answer is never sent |
 
 The errors are `InputValidationError` and `OutputValidationError`, both `PlatformError`s with a `code`, a `status` and `details`.
 
@@ -63,13 +121,13 @@ routes(): Route {
 
 ## Trigger context
 
-Every handler and route receives a `Trigger`. Use `trigger.context` to reach infrastructure and other services:
+A handler gets it as `context`, a route as `trigger.context`. Use it to reach infrastructure and other services:
 
 ```ts
-const { doc, kv, blob, mq, sms, email, sql, vault, log, service, connector } = trigger.context;
+const { doc, kv, blob, mq, sms, email, sql, vault, log, service, connector } = context; // in a route: trigger.context
 ```
 
-Using the trigger context, rather than `this` or global lookups, keeps handlers independent of the service instance and easy to test. It also resolves everything through the runtime that owns the service, which matters as soon as a process has [more than one](./platform-runtime.md).
+Using the context, rather than `this` or global lookups, keeps handlers independent of the service instance and easy to test. It also resolves everything through the runtime that owns the service, which matters as soon as a process has [more than one](./platform-runtime.md).
 
 Source-specific data is also available, for example `trigger.context.mqContext?.message` for queue routes. `trigger.context.identity` says who called: the user, or, for calls between processes, the calling workload. See [`identities`](../configuration/identities.md).
 
