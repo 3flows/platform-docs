@@ -78,7 +78,10 @@ With more than one ontology, the tool names are prefixed with the ontology's nam
 
 `POST <path>` speaks JSON-RPC 2.0 with `initialize`, `tools/list`, `tools/call`, `resources/list`, `resources/read` and `notifications/initialized`. `GET <path>` lists tools and resources. Clients that connect over HTTP, such as the [MCP Inspector](https://github.com/modelcontextprotocol/inspector), work with the URL directly.
 
-Tool errors are returned as `isError: true` with a safe message (`Tool call failed: invalid input`), without internals.
+A tool error is `isError: true` with its code, as on every transport: the text `CODE: message` and
+`structuredContent: { code, status, message, details }`, so an agent can act on `POLICY_DENIED` or `SLOT_TAKEN`.
+Invalid input lists `errors: [{ path, message }]`, never the values sent. Any other error is
+`Tool call failed (INTERNAL_ERROR, trace …)`: its message stays in the log. See [errors](../reference/errors.md).
 
 :::caution
 An MCP server without `auth` is public, and the platform says so at startup: `MCP reception-assistant has no auth configured; exposed tools and resources are public`. Add `auth` before the endpoint is reachable from outside a trusted network. With `triggering.strict: true`, an MCP server without `auth` fails startup instead.

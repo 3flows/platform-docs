@@ -110,7 +110,7 @@ await this.artifacts('model-catalog').push(jws);
 | Look at | For |
 |---|---|
 | `inspect().artifacts[].active` | The version, hash and key ID each cell runs |
-| `inspect().artifacts[].lastAttempt` | Why the last one was rejected (`artifact-downgrade`, `artifact-scope`, …) |
+| `inspect().artifacts[].lastAttempt` | Why the last one was rejected (`ARTIFACT_DOWNGRADE`, `ARTIFACT_SCOPE`, …) |
 | `platform_artifact_validity_seconds` | Alert well before it runs out |
 | `platform_artifact_activations_total{outcome="rejected"}` | Alert on any |
 

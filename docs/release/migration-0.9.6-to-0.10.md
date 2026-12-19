@@ -66,6 +66,44 @@ An old key fails validation with `CONFIGURATION_KEY_RENAMED` and the new name.
   (`ping = async () => …`): they are methods of `GenericService` now.
 - The admin API's summary answers `readOnly`.
 
+## Error codes
+
+Every code Platform defines is `UPPER_SNAKE`, with no aliases. Code that compares codes (`error.code === …`,
+`decision.code`, `inspect()`, metric labels, alerts) changes:
+
+| 0.9.6 | 0.10 |
+|---|---|
+| `policy-not-configured`, `policy-evaluation-failed`, `policy-entrypoint-missing`, `policy-decision-shape-invalid`, `policy-constraint-conflict`, `policy-obligation-unfulfilled` | `POLICY_NOT_CONFIGURED`, `POLICY_EVALUATION_FAILED`, `POLICY_ENTRYPOINT_MISSING`, `POLICY_DECISION_SHAPE_INVALID`, `POLICY_CONSTRAINT_CONFLICT`, `POLICY_OBLIGATION_UNFULFILLED` |
+| `policy-bundle-<reason>`, `policy-bundle-missing` | `POLICY_BUNDLE_<REASON>`, `POLICY_BUNDLE_MISSING` |
+| `artifact-<reason>` (`-signature`, `-type`, `-invalid`, `-not-yet-valid`, `-expired`, `-scope`, `-downgrade`, `-unsupported`, `-unreadable`) | `ARTIFACT_<REASON>` (`ARTIFACT_SIGNATURE`, …) |
+| Validation: `artifact-source-invalid`, `artifact-type-missing`, `artifact-keys-invalid`, `artifact-remember-kv-missing`, `journal-entity-read-only`, `remote-address-missing`, `remote-authorization-conflict`, `crypto_below_strict_policy` | `ARTIFACT_SOURCE_INVALID`, `ARTIFACT_TYPE_MISSING`, `ARTIFACT_KEYS_INVALID`, `ARTIFACT_REMEMBER_KV_MISSING`, `JOURNAL_ENTITY_READ_ONLY`, `REMOTE_ADDRESS_MISSING`, `REMOTE_AUTHORIZATION_CONFLICT`, `CRYPTO_BELOW_STRICT_POLICY` |
+| Validation: `unresolved_vault_reference`, `vault_reference_in_vaults`, `vault_reference_siblings` | `VAULT_REFERENCE_UNRESOLVED`, `VAULT_REFERENCE_IN_VAULTS`, `VAULT_REFERENCE_SIBLINGS` |
+| Validation, Zod's: `invalid_type`, `unrecognized_keys`, … | `INVALID_TYPE`, `UNRECOGNIZED_KEYS`, …; Zod's name in `zodCode` |
+| Ping: `NOT_INITIALISED` | `NOT_INITIALIZED` |
+
+A policy's own codes (Rego, Cedar) and OAuth's (`invalid_grant`) are not Platform's: unchanged.
+
+## Errors on the wire
+
+| | 0.9.6 | 0.10 |
+|---|---|---|
+| An error that is no `PlatformError`, over HTTP, JSON-RPC, WebSocket, GraphQL | `500` with **its message** | `INTERNAL_ERROR` (500), a generic message and `traceId`; the message and stack are in the log under that trace id |
+| A `PlatformError` from `service(n).method(m).call()` or `jsonrpc()` | a plain `Error` (`Error calling …`), code and status lost | the `PlatformError` again: `code`, `status`, `details` |
+| JSON-RPC `error.data` | the error's `details` (for invalid input: Zod's error) | `{ status, details }`; invalid input `{ status, errors: [{ path, message }] }` |
+| An MCP tool's error | `Tool call failed`, `Tool call failed: invalid input` | `CODE: message`, and `structuredContent: { code, status, message, details }` |
+| GraphQL errors | the message | `extensions: { code, status, details }` |
+| A handler or MCP tool that isn't there | a plain error | `NOT_FOUND` (404) |
+| A service that is nowhere (`Service X is not available locally, remotely, or through discovery`) | `ReferenceError` | `SERVICE_UNAVAILABLE` (503) |
+| Platform's own errors at runtime (an empty id, `one()` without rows, a missing secret, raw SQL on memory SQL, …) | plain `Error`s (`TypeError`, `ReferenceError`, `RangeError`): 500 | `INVALID_ARGUMENT` (400), `NOT_FOUND` (404), `NOT_CONFIGURED` (500), `INVALID_STATE` (409), `BACKEND_FAILED` (502), `OPERATION_UNSUPPORTED` (501). The messages are the same |
+
+**Watch out:**
+
+- A client that showed `detail` of a 500 to its user now shows the generic message. For development,
+  `triggering.exposeInternalErrors: true` brings the message back (not in production under `triggering.strict`).
+- Code that caught `ReferenceError`, `TypeError` or `RangeError` from Platform checks the code instead:
+  `error instanceof PlatformError && error.code === 'NOT_FOUND'` (or `isNotFound(error)`).
+- A test that expected `Tool call failed: invalid input` expects `INVALID_INPUT: Invalid input for MCP tool <name>`.
+
 ## Experimental
 
 Crypto, policies (Cedar, bundles), artifacts, journals and `service(name).http()` are `@beta` in the API report:

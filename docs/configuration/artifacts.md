@@ -63,13 +63,13 @@ After `validUntil` it's still used until `graceUntil`, with a warning; then `act
 
 | Code | |
 |---|---|
-| `artifact-signature` | No trusted key signed it, or with an algorithm not allowed |
-| `artifact-type` | Another type, in the header or in what is signed |
-| `artifact-invalid` | Not an artifact, its content doesn't fit, or a consumer can't use it |
-| `artifact-downgrade` | Not above the active version, `minVersion` or the remembered floor |
-| `artifact-not-yet-valid`, `artifact-expired` | Outside its time |
-| `artifact-scope` | For another tenant or cell, or it doesn't name what the source requires |
-| `artifact-unreadable` | The source couldn't be read |
+| `ARTIFACT_SIGNATURE` | No trusted key signed it, or with an algorithm not allowed |
+| `ARTIFACT_TYPE` | Another type, in the header or in what is signed |
+| `ARTIFACT_INVALID` | Not an artifact, its content doesn't fit, or a consumer can't use it |
+| `ARTIFACT_DOWNGRADE` | Not above the active version, `minVersion` or the remembered floor |
+| `ARTIFACT_NOT_YET_VALID`, `ARTIFACT_EXPIRED` | Outside its time |
+| `ARTIFACT_SCOPE` | For another tenant or cell, or it doesn't name what the source requires |
+| `ARTIFACT_UNREADABLE` | The source couldn't be read |
 
 ## Signing
 

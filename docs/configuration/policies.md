@@ -39,7 +39,7 @@ policies:
 | `true` / `false` | `permit` / `deny` |
 | nothing (the rule is undefined) | `not-applicable` |
 | `{ "effect": "permit", "constraints": {…}, "obligations": […], "advice": […] }` | as it says |
-| anything else | `indeterminate` (`policy-decision-shape-invalid`) |
+| anything else | `indeterminate` (`POLICY_DECISION_SHAPE_INVALID`) |
 
 ```rego
 package gateway
@@ -176,8 +176,8 @@ In code: `buildPolicyBundle`, `signPolicyBundle`, `verifyPolicyBundle`. A bundle
 - **Whole, or not at all**: its signature, type, version, validity, scope, and every policy of it that is used compiles. Any failure leaves the active bundle in place.
 - **Only a higher version.** An old bundle never comes back, not even one signed correctly. A rollback is the old content published as a new version. Across restarts, `remember` (or `minVersion`) keeps it so: without either, a restarted instance knows no version and takes what its source serves.
 - **Only for this instance**: every key of its scope must name this tenant and cell.
-- **Without a valid bundle**, at startup too, the runtime starts, but its policies decide `indeterminate` (`policy-bundle-missing`) and are **not ready**: their ping, and the ping of every service that asks them.
-- **After `validUntil`** it decides until `graceUntil`, with a warning; then `indeterminate` (`policy-bundle-expired`).
+- **Without a valid bundle**, at startup too, the runtime starts, but its policies decide `indeterminate` (`POLICY_BUNDLE_MISSING`) and are **not ready**: their ping, and the ping of every service that asks them.
+- **After `validUntil`** it decides until `graceUntil`, with a warning; then `indeterminate` (`POLICY_BUNDLE_EXPIRED`).
 - Decisions carry `metadata.bundleVersion`. `inspect().policyBundles` shows the active bundle and the last attempt; the events are `policy.bundle.activated` and `policy.bundle.rejected`.
 
 A tenant's own bundle only adds restrictions: listed beside the platform's policies, it can deny, constrain and oblige, never permit what they don't.
@@ -212,9 +212,9 @@ await gateway.from(trigger).action('ai.chat').authorize();   // throws PolicyDen
 ## Rules
 
 - **Fail-closed.** What can't be decided is `indeterminate`, never a permit: an evaluation error, an entrypoint that isn't there, an answer that is no decision, constraints that don't fit the schema.
-- **Obligations are never dropped.** A permit with an obligation the caller doesn't `fulfils(...)` is a deny (`policy-obligation-unfulfilled`).
+- **Obligations are never dropped.** A permit with an obligation the caller doesn't `fulfils(...)` is a deny (`POLICY_OBLIGATION_UNFULFILLED`).
 - **Several policies permit only where every one of them permits.** A deny decides, then an indeterminate, then a policy that says nothing (`not-applicable`).
-- **Constraints of several permits are merged by the caller's rules**: `INTERSECT` and `UNION` for lists, `MIN` and `MAX` for numbers, `LOWEST` and `HIGHEST` along an order, `EQUAL`. Different values without a rule are a conflict: `indeterminate` (`policy-constraint-conflict`).
+- **Constraints of several permits are merged by the caller's rules**: `INTERSECT` and `UNION` for lists, `MIN` and `MAX` for numbers, `LOWEST` and `HIGHEST` along an order, `EQUAL`. Different values without a rule are a conflict: `indeterminate` (`POLICY_CONSTRAINT_CONFLICT`).
 - A service without policies decides nothing: `not-applicable`, and `authorized()` is `false`.
 
 ## What it shows

@@ -107,11 +107,27 @@ curl -X POST localhost:3000/mcp -H 'Content-Type: application/json' -d '{
 }
 ```
 
-When the model gets the arguments wrong, the contract refuses them, and the error doesn't leak internals:
+When the model gets the arguments wrong (`{ "name": "Grace", "at": "tomorrow" }`), the contract refuses them. The
+answer says what is wrong and where, so the model can correct itself, but never repeats the values sent:
 
 ```json
-{ "content": [{ "type": "text", "text": "Tool call failed: invalid input" }], "isError": true }
+{
+  "content": [{ "type": "text", "text": "INVALID_INPUT: Invalid input for MCP tool book_appointment" }],
+  "structuredContent": {
+    "code": "INVALID_INPUT",
+    "status": 400,
+    "message": "Invalid input for MCP tool book_appointment",
+    "errors": [
+      { "path": "phone", "message": "Invalid input: expected string, received undefined" },
+      { "path": "at", "message": "Invalid ISO datetime" }
+    ]
+  },
+  "isError": true
+}
 ```
+
+A handler's own `PlatformError` arrives the same way, with its code (`SLOT_TAKEN: …`); any other error as
+`Tool call failed (INTERNAL_ERROR, trace …)`, its message only in the log.
 
 Before it acts, the assistant can read what the concepts mean, through the ontology tools and resources from the [last chapter](./ontology.md):
 

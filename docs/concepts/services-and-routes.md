@@ -34,7 +34,7 @@ A handler's input and output schemas are **contracts**, and the platform enforce
 
 | Contract | Checked | On failure |
 |---|---|---|
-| Input | Before the handler runs. The handler receives the parsed, typed input | HTTP `400` with `title: INVALID_INPUT`; JSON-RPC error code `INVALID_INPUT` with the validation issues |
+| Input | Before the handler runs. The handler receives the parsed, typed input | `INVALID_INPUT` (400) with `errors: [{ path, message }]`, never the values sent: a problem over HTTP, `error.data.errors` over JSON-RPC |
 | Output | In `trigger.ok(...)` | HTTP `500` with `title: INVALID_OUTPUT`. The malformed answer is never sent |
 
 The errors are `InputValidationError` and `OutputValidationError`, both `PlatformError`s with a `code`, a `status` and `details`.
@@ -75,7 +75,7 @@ Source-specific data is also available, for example `trigger.context.mqContext?.
 
 ## When a route fails
 
-A handler answers its caller, so its errors become the answer: `400`, `500`, a JSON-RPC error. Queue, timer, SMS, email, webhook and connector routes have no caller to answer. Their errors are **thrown to whatever delivered the trigger**, which is what makes retries, redelivery and dead letters possible:
+A handler answers its caller, so its errors become the answer, the same on every transport: a `PlatformError` with its code and status; anything else as `INTERNAL_ERROR` (500), its message only in the log, under the `traceId` the caller gets ([errors](../reference/errors.md)). Queue, timer, SMS, email, webhook and connector routes have no caller to answer. Their errors are **thrown to whatever delivered the trigger**, which is what makes retries, redelivery and dead letters possible:
 
 | Route | A route that throws |
 |---|---|

@@ -96,4 +96,4 @@ The journal's MongoDB user should have a role with only `insert` and `find` on t
 
 ## As an entity
 
-With `entity: true`, the entries are the entity `JournalEntry`: read from the journal itself, never a copy. In GraphQL its operations must be `get`, `find` and `count`; others, or the defaults, fail validation (`journal-entity-read-only`). A save or delete through it refuses (`JOURNAL_APPEND_ONLY`).
+With `entity: true`, the entries are the entity `JournalEntry`: read from the journal itself, never a copy. In GraphQL its operations must be `get`, `find` and `count`; others, or the defaults, fail validation (`JOURNAL_ENTITY_READ_ONLY`). A save or delete through it refuses (`JOURNAL_APPEND_ONLY`).
