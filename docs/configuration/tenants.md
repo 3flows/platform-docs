@@ -81,6 +81,28 @@ Postgres, MongoDB, S3 and Azure. Anything else is `TENANT_ID_INVALID`.
 
 The same code runs on every level; the level is configuration.
 
+## Tenant data: docs and entities
+
+Where the runtime has `tenants`, every document is a tenant's. The code stays as it is; Platform places, stamps and
+filters:
+
+| | |
+|---|---|
+| **The container** | the database `app1` (P0/P1) or `app1_4711` (P2/P3). A database the code names (`db('crm')`) prefixes its collections there: `crm.notes`. A collection's name has no dot |
+| **Every document** | carries `tenantId` (the `field`), on every level; a document naming another tenant is `TENANT_MISMATCH` |
+| **Every read** | `find`, `by(id).get`, `count`, streams, `aggregate`: the tenant's documents only |
+| **Every write** | `set`, `update`, `delete`: the tenant's documents only. An id another tenant's document has, in a shared collection, is neither taken over nor doubled: the write answers `false` |
+| **`delete()`** | of a collection or a database: the tenant's documents, never the container |
+| **`aggregate`** | `$lookup`, `$unionWith`, `$graphLookup` (in `$facet` too) reach the tenant's documents only; `$out` and `$merge` are refused (`OPERATION_UNSUPPORTED`) |
+| **`watch()`** (MongoDB) | the tenant's changes, deletions by their pre-images: Platform enables `changeStreamPreAndPostImages` on the collection (MongoDB 6+, a replica set), or refuses |
+| **Indexes** | the container's: `index(name).create()` and `.delete()` only in `system()` (`TENANT_SYSTEM_REQUIRED`), with `tenantId` first; on P2/P3 in the app's container and every tenant's of the catalog |
+| **Entities** | as documents; the `_id` computed from a natural key includes the tenant, so the same key of two tenants is two entities. The field is the store's: an entity, its GraphQL type, MCP tool and OpenAPI schema don't show it |
+| **No tenant** | `TENANT_REQUIRED` (TC-1): never a read or a write without the filter. `system()` works on the app's container, every tenant's documents |
+| **The status** | a `moving` tenant reads and doesn't write (`TENANT_MOVING`), in any route, not only a handler that declares it |
+
+Platform's own collections (the tenant catalog, the registry) belong to the cell, not a tenant: they are outside the
+scope.
+
 ## The control plane
 
 With `type: http`, a control plane keeps the catalog:
