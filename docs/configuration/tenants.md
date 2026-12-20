@@ -161,6 +161,25 @@ Every row is a tenant's, by a column of the field's name (`tenantId`; the tables
 | **The container's statements** | `drop()` of the schema or a table, and indexes (with the tenant's column first; on P2/P3 in every tenant's schema), only in `system()` (`TENANT_SYSTEM_REQUIRED`). `truncate()` in a tenant's call deletes its rows |
 | **No tenant** | `TENANT_REQUIRED`; **moving**: reads, no writes (`TENANT_MOVING`) |
 
+## Tenant data: blobs, vectors, vaults
+
+| | P0/P1 | P2/P3 |
+|---|---|---|
+| **blobs** | the bucket (Azure: container) `app1`, a tenant's files below `<tenant>/`; the container the code names a folder below that (`app1/4711/invoices/…`) | the bucket `app1-<tenant>`, made where it is first used (`app1-4711/invoices/…`) |
+| **vectors** | the index `app1.<index>`, a tenant's documents only: stamped `metadata.tenantId`, filtered before they are ranked | the index `app1_<tenant>.<index>`, filtered too |
+| **vaults** | `app1/<tenant>/<path>` (Azure Key Vault `app1--<tenant>--<name>`) | the same |
+
+- **Blobs**: every file carries `tenantId` in its metadata. A path leaving its folder (`..`) is `INVALID_ARGUMENT`.
+  `delete()` of a container takes the tenant's files, never the bucket. Bucket names take no `_`, hence the hyphen;
+  an app's name has none, so `app1-4711` names its app unambiguously.
+- **Vectors**: by id (`ids([...])`) a tenant gets, finds and deletes its documents only; a `put` onto another
+  tenant's id is `TENANT_MISMATCH`; `delete()` of an index takes the tenant's documents. MongoDB's search index needs
+  the filter field: `{ "type": "filter", "path": "metadata.tenantId" }` beside the vector.
+- **Vaults**: a tenant's call reads and writes its secrets, `system()` the app's (`app1/<path>`); the app's own keys,
+  read in every call, are a `shared` entry (`app1/shared/<path>`). What the configuration names (`${{ vault:… }}`) is
+  the runtime's: outside the scope.
+- Without `tenants`, every section is as it was.
+
 ## Tenant data: mqs
 
 A message is its sender's tenant's (concept 4.4, RabbitMQ variant A):
