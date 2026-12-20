@@ -103,6 +103,22 @@ filters:
 Platform's own collections (the tenant catalog, the registry) belong to the cell, not a tenant: they are outside the
 scope.
 
+## Tenant data: kvs and idempotency
+
+Keys are a tenant's on every level, by a prefix (concept 4.4: the KV keeps no containers):
+
+| | |
+|---|---|
+| **The namespace** | `app1:<tenant>:<namespace>`, the default `app1:<tenant>:DEFAULT`; in `system()` `app1:<namespace>` |
+| **Every verb** | of a bracket and a pair works in the call's tenant's namespace. A bracket or a namespace a service keeps works for each call's tenant |
+| **Counters, locks, rate limits** | `increment` and `compareAndSet` count and lock per tenant |
+| **`delete()`** | of a namespace or a bracket: the tenant's keys of it |
+| **No tenant** | `TENANT_REQUIRED` |
+| **The status** | a `moving` tenant reads and doesn't write (`TENANT_MOVING`) |
+| **Idempotency** | a key is the tenant's (`app1:<tenant>:<key>`): the same message ID of two tenants is two. Without a tenant (an inbound message before its tenant is known) it is as it is |
+
+What artifacts and journals remember (their rollback floor) is the cell's: outside the scope.
+
 ## The control plane
 
 With `type: http`, a control plane keeps the catalog:
