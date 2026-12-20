@@ -202,7 +202,9 @@ The configuration is validated when it loads (`bootstrap`) and again once `$vaul
 | Code | Path | Meaning |
 |---|---|---|
 | `INVALID_TYPE`, `INVALID_VALUE`, `UNRECOGNIZED_KEYS`, … | Any | The section doesn't fit its schema: Zod's codes, upper-cased (Zod's own name is `zodCode`) |
-| `CONFIGURATION_KEY_RENAMED` | Where it is | A key of before 0.10 (`wellknown`, `readonly`, `disabled`, `runImmediatly`); the message names the new one |
+| `CONFIGURATION_SCHEMA_MISSING` | `schema` | No `schema:`. For a configuration of 0.9 (keys of before 0.10), it says so and names `platform-codemod 0.10` |
+| `CONFIGURATION_SCHEMA_UNSUPPORTED` | `schema` | No integer, or newer than this runtime knows: upgrade Platform |
+| `CONFIGURATION_KEY_RENAMED` | Where it is | A key of an older schema (`wellknown`, `readonly`, `disabled`, `runImmediatly`); the message names the new one and the schema since which (`readonly is readOnly since schema 1`) |
 | `VAULT_REFERENCE_UNRESOLVED` | Where it's used | A `$vault` reference that couldn't be resolved |
 | `VAULT_REFERENCE_IN_VAULTS` | `vaults` | A vault's own configuration can't use `$vault` |
 | `VAULT_REFERENCE_SIBLINGS` | Where it's used | `$vault` with other keys beside it |

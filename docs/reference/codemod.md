@@ -45,7 +45,8 @@ Search for `platform-0.10:` and decide each one.
 | `drop`, `remove`, `list`, `createIndex`, `dropIndex`, `listIndexes` of Platform's chains | `delete()`, `find(query).delete()`, `namespace(n).delete()`, `container(n).delete()`, `index(n).delete()`, `space(n).delete()`, `all()`, `index(n).create(…)`, `indexes()` |
 | `initialise`, `runImmediatly`, `setReadble`, `policy.user(…)` | `initialize`, `runImmediately`, `setReadable`, `policy.principal(…)` |
 | The codes of before as string literals (`'policy-not-configured'`, `'artifact-downgrade'`, …) | `'POLICY_NOT_CONFIGURED'`, `'ARTIFACT_DOWNGRADE'`, … |
-| `wellknown`, `readonly`, `runImmediatly`, a well-known entry's `disabled: true` in YAML | `wellKnown`, `readOnly`, `runImmediately`, `enabled: false` |
+| A configuration (`.yml`, the YAML of `Configuration.parse(…)`, `new Configuration({ … })`, where literals) | `schema: 1` at the top |
+| `wellknown`, `readonly`, `runImmediatly`, a well-known entry's `disabled: true`, at their paths in Platform's sections | `wellKnown`, `readOnly`, `runImmediately`, `enabled: false`, through the YAML document: comments, layout and quotes stay |
 | GraphQL documents (strings, templates, `.graphql`): `parameter:`, `<entity>ID`, `_id`, `add<Entity>` | `input:`, `<entity>Id`, `_id: id`, `add<Entity>: create<Entity>` (aliased: the answer keeps its keys); a note at `shardKey` |
 | An import of `attachHandlerMetadata`, `HandlerOptions`, `HandlerMetadataKey` nothing uses any more | gone |
 

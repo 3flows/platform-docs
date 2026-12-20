@@ -48,7 +48,9 @@ error or a validation error that names the new form, never a silent change. [`np
 
 ## Configuration
 
-An old key fails validation with `CONFIGURATION_KEY_RENAMED` and the new name.
+Every configuration starts with `schema: 1`, the format of Platform's sections ([the schema](../configuration/overview.md#the-schema)). Without it the runtime doesn't start (`CONFIGURATION_SCHEMA_MISSING`); a configuration of 0.9 is told what it is, with each key of before. The codemod adds it: to `.yml` files, to the YAML of `Configuration.parse(…)` and to `new Configuration({ … })` where they are literals. A configuration made otherwise (in a function, from several parts, written at runtime) gets it by hand.
+
+An old key fails validation with `CONFIGURATION_KEY_RENAMED`, the new name and the schema since which.
 
 | 0.9.6 | 0.10 |
 |---|---|

@@ -3,6 +3,7 @@
 Platform configuration is YAML. The configuration file describes which services and infrastructure should run in a platform instance.
 
 ```yaml
+schema: 1
 name: orders platform
 
 services:
@@ -13,6 +14,32 @@ https:
     port: 3000
     services:
       - name: OrdersService
+```
+
+## The schema
+
+`schema` is the format of Platform's sections, a whole number. It is required: 0.10 reads `schema: 1`.
+
+| | |
+|---|---|
+| No `schema` | The runtime doesn't start: `CONFIGURATION_SCHEMA_MISSING`. A configuration of 0.9 is recognized by its keys of before 0.10, and told to run [`platform-codemod 0.10`](../reference/codemod.md) |
+| A number it doesn't know | `CONFIGURATION_SCHEMA_UNSUPPORTED`: a newer schema needs a newer Platform |
+| A key of an older schema | `CONFIGURATION_KEY_RENAMED`, with its new name and the schema since which (`readonly is readOnly since schema 1`) |
+
+`version` stays the application's own version. `inspect().configuration.schema`, the manifest and the admin
+summary show the schema. A key of Platform's sections that changes is a new schema, with a migration the validator
+names and the codemod applies. A module's sections (Intelligence, connectors) are the module's: it versions them
+with its package.
+
+A configuration of 0.9 doesn't start, and says why (the codes are in the [reference](../reference/errors.md)):
+
+```text
+Configuration validation failed:
+- schema (CONFIGURATION_SCHEMA_MISSING): this is a configuration of 0.9 (no schema, 4 keys of before 0.10): run `npx platform-codemod 0.10`, or add `schema: 1` and rename
+- https[0].wellknown[0].disabled (CONFIGURATION_KEY_RENAMED): disabled: true is enabled: false since schema 1
+- https[0].wellknown (CONFIGURATION_KEY_RENAMED): wellknown is wellKnown since schema 1
+- admins[0].readonly (CONFIGURATION_KEY_RENAMED): readonly is readOnly since schema 1
+- timers[0].runImmediatly (CONFIGURATION_KEY_RENAMED): runImmediatly is runImmediately since schema 1
 ```
 
 ## Common sections
