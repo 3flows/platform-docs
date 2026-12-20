@@ -20,7 +20,7 @@ tenants:
 |---|---|---|
 | `type` | | Where the catalog is: `memory` (listed here), `docs` (a collection of a `docs` store), `http` (a control plane) |
 | `level` | | How this runtime stores (below) |
-| `app` | | The app's name in physical names (`app1`, `app1__4711`): lowercase letters, digits, single hyphens, at most 25 characters |
+| `app` | | The app's name in physical names (`app1`, `app1_4711`): lowercase letters, digits, single hyphens, at most 26 characters |
 | `claim` | | Where a request's tenant is in its verified token (`org_id`). No default: a guessed claim could mix tenants up |
 | `organizationClaim` | | Where the token names the tenant's organization, when it names no tenant |
 | `header` | `x-tenant` | The header a request chooses its tenant by, among those its token allows |
@@ -67,7 +67,7 @@ log; `asTenant()` works inside it only (`TENANT_SYSTEM_REQUIRED`). It is never a
 ## Tenant IDs
 
 An ID is **given** (an organization's existing one) or **generated** (a UUIDv7, sorted by creation). It must fit into
-physical names: lowercase letters, digits and single hyphens, and `<app>__<id>` within 63 characters, the limit of
+physical names: lowercase letters, digits and single hyphens, and `<app>_<id>` within 63 characters, the limit of
 Postgres, MongoDB, S3 and Azure. Anything else is `TENANT_ID_INVALID`.
 
 ## Levels
@@ -76,7 +76,7 @@ Postgres, MongoDB, S3 and Azure. Anything else is `TENANT_ID_INVALID`.
 |---|---|---|
 | **P0** | one instance for every app | in the app's containers, by its ID |
 | **P1** | an instance per app | in the app's containers, by its ID |
-| **P2** | an instance per app | in a container of its own (`app1__4711`), and by its ID |
+| **P2** | an instance per app | in a container of its own (`app1_4711`; a bucket or blob container `app1-4711`, as S3 and Azure refuse `_`), and by its ID |
 | **P3** | a runtime for one tenant | as P2 |
 
 The same code runs on every level; the level is configuration.
