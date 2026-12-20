@@ -22,10 +22,47 @@ tenants:
 | `level` | | How this runtime stores (below) |
 | `app` | | The app's name in physical names (`app1`, `app1__4711`): lowercase letters, digits, single hyphens, at most 25 characters |
 | `claim` | | Where a request's tenant is in its verified token (`org_id`). No default: a guessed claim could mix tenants up |
+| `organizationClaim` | | Where the token names the tenant's organization, when it names no tenant |
+| `header` | `x-tenant` | The header a request chooses its tenant by, among those its token allows |
 | `field` | `tenantId` | The field every record carries, in documents, rows, metadata, headers: letters, digits, `_` (Azure refuses `-` in metadata names) |
 | `tenants` | | `memory`: the tenants |
 | `docs`, `database`, `collection` | `DEFAULT`, the store's, `platform_tenants` | `docs`: where the catalog is |
 | `url`, `headers`, `refresh` | , , `30s` | `http`: the control plane, its headers (a token, from a [vault](./vaults.md)), how often the catalog is read again |
+
+## The tenant of a request
+
+Every request, call, message and job works for one tenant, its **tenant context**: `call.tenant` in a handler
+(`{ id, organization, principal, status, epoch, origin }`), `context.tenant`, and `currentTenant()` wherever the call
+goes, over every `await`.
+
+| The token says | The tenant |
+|---|---|
+| `claim` is one ID | that one; a header naming another is `TENANT_MISMATCH` |
+| `claim` is a list | the one the request chooses by `header` (`x-tenant`), among them; one alone is it; none chosen of several: no tenant |
+| `organizationClaim` is an organization | the one the request chooses by header, among the organization's tenants in the catalog |
+| nothing, and the runtime has one tenant (and no `claim`) | that one (`origin: single`) |
+| nothing else | none. A header alone names no tenant (`TENANT_MISMATCH`) |
+
+The tenant must be in the catalog (`TENANT_NOT_HERE`, 421). Its status decides what may run: while `moving`,
+handlers that `changes()` or `destroys()` answer `TENANT_MOVING` (503, `Retry-After`) and those that `reads()` go
+on; `readOnly` refuses changes (`TENANT_READ_ONLY`); `deleting` refuses everything (`TENANT_DELETING`).
+
+A call to another service takes the tenant along: in the process by its context, between runtimes in the workload
+token Platform issues (under `claim`). Every log line written for a tenant names it (`tenant 4711`).
+
+## Across tenants
+
+Work over the whole cell (a maintenance job, a report) asks for it, and says why:
+
+```ts
+await context.system({ reason: 'nightly reminders' }, async () => {
+    for (const tenant of await context.tenants().all())
+        await context.asTenant(tenant.id, () => sendReminders());
+});
+```
+
+`system()` is only for a service with `services[].system: true` (`TENANT_SYSTEM_DENIED`), and its reason goes to the
+log; `asTenant()` works inside it only (`TENANT_SYSTEM_REQUIRED`). It is never a way around a missing tenant.
 
 ## Tenant IDs
 

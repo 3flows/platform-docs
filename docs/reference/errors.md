@@ -155,6 +155,13 @@ The same reasons apply to `artifacts` (`ARTIFACT_…`) and `policyBundles` (`POL
 | `TENANT_ID_INVALID` | 400 | A tenant ID that doesn't fit into physical names: lowercase letters, digits, single hyphens, and `<app>__<id>` within 63 characters | Choose another, or let one be generated (a UUIDv7) |
 | `TENANT_NOT_FOUND` | 404 | The catalog has no tenant of the ID | |
 | `TENANT_EXISTS` | 409 | A tenant of the ID is in the catalog already | |
+| `TENANT_MISMATCH` | 403 | The request names a tenant its token doesn't allow: a header beside the token's tenant, outside its list or its organization's tenants; or a header alone | Send the tenant the token is for |
+| `TENANT_NOT_HERE` | 421 | The token's tenant isn't in this runtime's catalog | Ask the control plane where it is |
+| `TENANT_MOVING` | 503 | A change while the tenant moves (reads go on); `Retry-After` | Try again |
+| `TENANT_READ_ONLY` | 409 | A change of a read-only tenant | |
+| `TENANT_DELETING` | 410 | Anything for a tenant being deleted | |
+| `TENANT_SYSTEM_DENIED` | 403 | `system()` of a service without `services[].system: true` | |
+| `TENANT_SYSTEM_REQUIRED` | 403 | `asTenant()` outside `system()` | |
 
 ### Docs
 
