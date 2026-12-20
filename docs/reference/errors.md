@@ -148,6 +148,14 @@ The same reasons apply to `artifacts` (`ARTIFACT_…`) and `policyBundles` (`POL
 | `JOURNAL_APPEND_ONLY` | 405 | A save or delete through the journal's entity | Only `append()` writes |
 | `JOURNAL_NOT_READY` | | In a ping: the journal was cut or changed, a checkpoint doesn't verify, or the store user has too many rights in production | Investigate: that's what the journal is for |
 
+### Tenants
+
+| Code | Status | Meaning | Do |
+|---|---|---|---|
+| `TENANT_ID_INVALID` | 400 | A tenant ID that doesn't fit into physical names: lowercase letters, digits, single hyphens, and `<app>__<id>` within 63 characters | Choose another, or let one be generated (a UUIDv7) |
+| `TENANT_NOT_FOUND` | 404 | The catalog has no tenant of the ID | |
+| `TENANT_EXISTS` | 409 | A tenant of the ID is in the catalog already | |
+
 ### Docs
 
 | Code | Status | Meaning | Do |

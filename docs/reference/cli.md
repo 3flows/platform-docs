@@ -45,6 +45,18 @@ It compiles every policy before signing, the way a cell will: a Rego entrypoint 
 
 **Exit codes:** `0` success; `1` anything else, with the reason on stderr.
 
+## `platform-tenant`
+
+Creates and lists tenants in the catalog of a configuration ([tenants](../configuration/tenants.md)):
+
+```sh
+npx platform-tenant create --config platform.yml --name "Practice Smith" [--id 4711] [--organization firm-12]
+npx platform-tenant list   --config platform.yml
+```
+
+It prints a line per tenant (ID, name, status, epoch, organization); a refused create says why, with its code
+(`TENANT_EXISTS`), and exits 1.
+
 ## `platform-journal`
 
 Checks a [journal](../configuration/journals.md) offline, without the runtime that wrote it, as an auditor does.
