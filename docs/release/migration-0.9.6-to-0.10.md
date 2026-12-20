@@ -163,6 +163,30 @@ handler('cancelAppointment')
 - A file answer over HTTP has `Content-Disposition: attachment; filename="…"`.
 - `Service.call` is a method.
 
+## GraphQL
+
+| 0.9.6 | 0.10 |
+|---|---|
+| Every handler a `Query` field | `.reads()` handlers in `Query`, `.changes()` and `.destroys()` in `Mutation` |
+| `ping`, `metrics`, `version`, `health`, `openapiJson`, `openapiYml` in every schema | gone: HTTP endpoints |
+| `bookAppointment(parameter: BookAppointmentInput)` | `bookAppointment(input: BookAppointmentInput!)` |
+| `BookAppointment`, `ListAppointments` (types named after the handler) | `BookAppointmentResult`, `ListAppointmentsResult`; or the schema's `.meta({ id })`, one type wherever it is used |
+| `[T]`, `{ totalCount: Int, elements: [T] }` | `[T!]!`, `{ totalCount: Int!, elements: [T!]! }`; required fields `!` |
+| A handler without output: `Boolean` (null) | `Boolean!`: `true` |
+| `_id: String` | `id: ID!` |
+| `shardKey` on every entity, argument and input | only with `entities[].sharded: true` |
+| `created: Float`, `updated: Float` (milliseconds) | `DateTime!` (ISO 8601) |
+| `.datetime()` strings as `String` | `DateTime` |
+| `FindInput.datetime: Int` (milliseconds) | `DateTime` |
+| `addCustomer` | `createCustomer` |
+| `assignCustomerToAppointment(…, customerID)` | `…(…, customerId)` |
+| an `entities` entry of a domain's entity replaced what the domain said | it adds to it |
+
+The codemod rewrites GraphQL documents in strings, templates and `.graphql` files: `parameter:` → `input:`,
+`customerID` → `customerId`, and the fields with an alias, so that what reads the answer reads the same keys:
+`_id` → `_id: id`, `addCustomer(…)` → `addCustomer: createCustomer(…)`. It leaves a note at `shardKey`. A query of a
+handler that is now a mutation (`{ bookAppointment(…) }` → `mutation { … }`) it can't know: the schema says it.
+
 ## Removed without replacement
 
 0.10 deprecates nothing: what is gone is gone.

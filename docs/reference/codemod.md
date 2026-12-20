@@ -46,6 +46,7 @@ Search for `platform-0.10:` and decide each one.
 | `initialise`, `runImmediatly`, `setReadble`, `policy.user(…)` | `initialize`, `runImmediately`, `setReadable`, `policy.principal(…)` |
 | The codes of before as string literals (`'policy-not-configured'`, `'artifact-downgrade'`, …) | `'POLICY_NOT_CONFIGURED'`, `'ARTIFACT_DOWNGRADE'`, … |
 | `wellknown`, `readonly`, `runImmediatly`, a well-known entry's `disabled: true` in YAML | `wellKnown`, `readOnly`, `runImmediately`, `enabled: false` |
+| GraphQL documents (strings, templates, `.graphql`): `parameter:`, `<entity>ID`, `_id`, `add<Entity>` | `input:`, `<entity>Id`, `_id: id`, `add<Entity>: create<Entity>` (aliased: the answer keeps its keys); a note at `shardKey` |
 | An import of `attachHandlerMetadata`, `HandlerOptions`, `HandlerMetadataKey` nothing uses any more | gone |
 
 It leaves a note for:
@@ -57,9 +58,9 @@ It leaves a note for:
 - The KV `…Sync` methods: `await` the asynchronous one.
 - `instanceof ReferenceError`, `TypeError`, `RangeError`: Platform's errors are `PlatformError`s with a code.
 
-What it doesn't see: code in strings (a script a test spawns), and code generated at runtime.
+What it doesn't see: TypeScript in strings (a script a test spawns), and code generated at runtime.
 
-On the [tutorial's samples](https://github.com/3flows/platform-samples) (29 steps, 234 handlers) it changes 133
+On the [tutorial's samples](https://github.com/3flows/platform-samples) (29 steps, 234 handlers) it changes 137
 files with 29 notes, all `reads()?` of `listAppointments`. Once those are decided, the samples compile against 0.10,
-and their tests pass, apart from the ones that check what 0.10 answers differently (the
-[migration guide](../release/migration-0.9.6-to-0.10.md)).
+and their 150 tests pass once the three that check what 0.10 answers differently (the
+[migration guide](../release/migration-0.9.6-to-0.10.md)) expect the new answers.
