@@ -103,6 +103,34 @@ filters:
 Platform's own collections (the tenant catalog, the registry) belong to the cell, not a tenant: they are outside the
 scope.
 
+## Shared data
+
+What no tenant owns (catalogs, code lists, reference tables) is an entry of its own, marked `shared`:
+
+```yaml
+docs:
+  - name: reference
+    type: mongo
+    shared: true
+sqls:
+  - name: codes
+    type: postgres
+    shared: true
+kvs:
+  - name: rates
+    type: redis
+    shared: true
+```
+
+| | |
+|---|---|
+| **Where** | `app1_shared` (a database, a schema), `app1:shared:<namespace>` (a KV): the same on every level. On P3, every tenant's instance has it: putting it there is the control plane's |
+| **Reading** | in every call, for any tenant or none (a timer, a health check): `context.doc('reference').collection('products')` |
+| **Writing** | only in `system()` (`TENANT_SYSTEM_REQUIRED`): every verb that writes, indexes, `drop`, `truncate`, `$out`/`$merge`. Raw SQL outside `system()` runs in a read-only session: the database refuses what writes |
+| **Records** | no tenant field, no filter |
+
+The tenant ID `shared` is reserved.
+
 ## Tenant data: kvs and idempotency
 
 Keys are a tenant's on every level, by a prefix (concept 4.4: the KV keeps no containers):
