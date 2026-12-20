@@ -156,6 +156,7 @@ The same reasons apply to `artifacts` (`ARTIFACT_…`) and `policyBundles` (`POL
 | `TENANT_NOT_FOUND` | 404 | The catalog has no tenant of the ID | |
 | `TENANT_EXISTS` | 409 | A tenant of the ID is in the catalog already | |
 | `TENANT_REQUIRED` | 403 | Tenant data (a collection, a document) in a call that works for no tenant and isn't `system()` (TC-1) | Call with a token naming the tenant, or `context.system({ reason })` |
+| `TENANT_RAW_UNSCOPED` | 403 | Raw SQL in a tenant's call without `$tenant` | Say how the statement keeps to the tenant: `WHERE tenantId = $tenant` |
 | `TENANT_MISMATCH` | 403 | The request names a tenant its token doesn't allow: a header beside the token's tenant, outside its list or its organization's tenants; or a header alone. A document naming another tenant | Send the tenant the token is for |
 | `TENANT_NOT_HERE` | 421 | The token's tenant isn't in this runtime's catalog | Ask the control plane where it is |
 | `TENANT_MOVING` | 503 | A change while the tenant moves (reads go on); `Retry-After` | Try again |

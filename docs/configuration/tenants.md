@@ -119,6 +119,31 @@ Keys are a tenant's on every level, by a prefix (concept 4.4: the KV keeps no co
 
 What artifacts and journals remember (their rollback floor) is the cell's: outside the scope.
 
+## Tenant data: sqls
+
+Every row is a tenant's, by a column of the field's name (`tenantId`; the tables are the app's, so is the column):
+
+| | |
+|---|---|
+| **The container** | the schema (Postgres) or database (MariaDB) `app1` (P0/P1) or `app1_4711` (P2/P3), made where it is first used; memory alike. SQLite keeps its file: P0, P1 and P3, not P2 (`OPERATION_UNSUPPORTED`), no `ATTACH`. An app has one schema: another one the code names is `INVALID_ARGUMENT` |
+| **Every statement** | of the builder: `select`, `insert`, `update`, `delete`, `by(id)`; the tenant's rows only, every table of a join by its own column (a join's condition, so that a left join stays left). A row naming another tenant is `TENANT_MISMATCH` |
+| **An upsert** | (`by(id).set`, `onConflict().doUpdate()`) onto the key of another tenant's row leaves it, and counts no row |
+| **Raw SQL** | runs in the container's schema; in a tenant's call only with `$tenant` (the tenant's ID): `SELECT * FROM orders WHERE "tenantId" = $tenant`, else `TENANT_RAW_UNSCOPED`. Work of `system()` for a tenant (`asTenant()`, a migration) may leave it out |
+| **Postgres** | row-level security on every table of a container with the column (`sqls[].parameters.rowLevelSecurity`, default `true`): a tenant's session sees and writes its rows, `system()` every row, any other none. It binds no superuser: the app's role is an ordinary one, owning its tables |
+| **The container's statements** | `drop()` of the schema or a table, and indexes (with the tenant's column first; on P2/P3 in every tenant's schema), only in `system()` (`TENANT_SYSTEM_REQUIRED`). `truncate()` in a tenant's call deletes its rows |
+| **No tenant** | `TENANT_REQUIRED`; **moving**: reads, no writes (`TENANT_MOVING`) |
+
+Tables are the app's to make, in `system()`: on P2/P3 in every tenant's schema, for example at the start:
+
+```ts
+await context.system({ reason: 'tables' }, async () => {
+    for (const tenant of await context.tenants().all())
+        await context.asTenant(tenant.id, () =>
+            sql.raw('CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, "tenantId" TEXT NOT NULL, total INT)')
+        );
+});
+```
+
 ## The control plane
 
 With `type: http`, a control plane keeps the catalog:
