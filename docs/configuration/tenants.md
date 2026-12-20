@@ -133,6 +133,17 @@ Every row is a tenant's, by a column of the field's name (`tenantId`; the tables
 | **The container's statements** | `drop()` of the schema or a table, and indexes (with the tenant's column first; on P2/P3 in every tenant's schema), only in `system()` (`TENANT_SYSTEM_REQUIRED`). `truncate()` in a tenant's call deletes its rows |
 | **No tenant** | `TENANT_REQUIRED`; **moving**: reads, no writes (`TENANT_MOVING`) |
 
+## Tenant data: mqs
+
+A message is its sender's tenant's (concept 4.4, RabbitMQ variant A):
+
+| | |
+|---|---|
+| **Names** | the app's in front of every queue and topic: `app1.jobs`, on every level |
+| **Sending** | works for a tenant: the message carries it in its headers (Platform's envelope; RabbitMQ's headers and Service Bus's application properties beside it). In `system()` it carries none. No tenant: `TENANT_REQUIRED`; a `moving` tenant sends nothing (`TENANT_MOVING`) |
+| **Receiving** | the route runs for the tenant its message names, a tenant of the catalog (TC-2: else the message is rejected, `TENANT_NOT_HERE`); with `origin: message`. A message naming no tenant runs for none, never in its sender's context: tenant data then refuses it |
+| **Dead letters** | of a route are sent in its tenant's context: they carry it on |
+
 Tables are the app's to make, in `system()`: on P2/P3 in every tenant's schema, for example at the start:
 
 ```ts
