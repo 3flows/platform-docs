@@ -189,6 +189,24 @@ Every row is a tenant's, by a column of the field's name (`tenantId`; the tables
 | **Flows waiting** | a wait is its tenant's: the same correlation in two tenants is two waits; an event resumes its tenant's flow only |
 | **Journals** | a chain per tenant: each from sequence 0, its own Merkle checkpoints and remembered size; every entry and checkpoint names the tenant (signed); `export()` names it, `platform-journal verify --tenant 4711` refuses another's. No tenant: `TENANT_REQUIRED`; `system()` writes the journal's own chain. MongoDB keeps `journal` and `tenantId` beside each other (index `journal_tenant_sequence`; a journal of before tenants has `journal_sequence`, which an admin drops) |
 
+## What comes from outside, and decides
+
+A tenant's IDs in other systems are in the catalog (`externalIds`): one, or a list.
+
+```yaml
+tenants:
+  tenants:
+    - { id: t1, name: One, externalIds: { slack: T0123, sms: "+4930111", email: [inbox@one.example] } }
+```
+
+| | |
+|---|---|
+| **Connector events** | an event's `account` (a Slack workspace) is looked up under its `provider`: the event is sent, its idempotency kept, its route run for that tenant. An account no tenant has is `TENANT_NOT_HERE` (421): not delivered |
+| **SMS, email, webhooks** | the address a message arrives at (`sms`, `email`, `webhook`) names the tenant. HTTP intake (Twilio, webhooks) answers `TENANT_NOT_HERE`; mail pollers log and skip what arrives for none |
+| **Checked on input** | in a call that has a tenant already, an ID of another tenant is `TENANT_MISMATCH` |
+| **Credentials per tenant** | `connectors[].tenants: { secret: connectors/slack }`: in a tenant's call, the tenant's secret (`app1/<tenant>/connectors/slack` in the vault) is merged over `parameters`, loaded before each handler, kept for 5 minutes. A tenant without it is refused (`NOT_CONFIGURED`), never served with the app's |
+| **Policies** | every decision's input has `tenant` (`{ id, organization }`), and `context.tenant` (for Cedar) |
+
 ## Tenant data: mqs
 
 A message is its sender's tenant's (concept 4.4, RabbitMQ variant A):
