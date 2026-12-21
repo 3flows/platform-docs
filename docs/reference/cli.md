@@ -63,17 +63,19 @@ Checks a [journal](../configuration/journals.md) offline, without the runtime th
 
 ```sh
 platform-journal verify --export audit.json --keys checkpoint-keys.pem \
-    [--producers producer-keys.pem] [--require-producers] [--known-size 4711] [--signatures require]
+    [--producers producer-keys.pem] [--require-producers] [--known-size 4711] [--signatures require] \
+    [--tenant t1]
 ```
 
 | Option | |
 |---|---|
-| `--export` | What `journal.export()` produced: `{ journal, entries, checkpoints }` |
+| `--export` | What `journal.export()` produced: `{ journal, tenant, entries, checkpoints }` |
 | `--keys` | The checkpoint keys you trust, pinned by **you**, not taken from the export. Every algorithm among them must have signed every checkpoint |
 | `--producers` | The producers' public keys: each entry's signature is checked against them |
 | `--require-producers` | An entry without a producer signature is a problem |
 | `--known-size` | The size you saw before: a shorter journal is a problem (it was cut) |
 | `--signatures require` | Only post-quantum signatures count |
+| `--tenant` | The tenant whose chain you expect: an export of another's is refused; every entry and checkpoint must name it |
 
 It checks:
 - every entry's canonical form, leaf and producer signature;

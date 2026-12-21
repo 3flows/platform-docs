@@ -180,6 +180,15 @@ Every row is a tenant's, by a column of the field's name (`tenantId`; the tables
   the runtime's: outside the scope.
 - Without `tenants`, every section is as it was.
 
+## What runs over time
+
+| | |
+|---|---|
+| **Timers** | `route.timer('nightly').forEachTenant({ concurrency })` (or `timers[].forEachTenant` in YAML): once for every active tenant of the catalog, each in its context (`origin: job`); moving, read-only and deleted tenants are skipped. One failing stops none; the run is then `TENANT_RUNS_FAILED`, naming them. Without it, a timer runs for no tenant |
+| **Pipelines, flows** | `.on.timer(cron, { forEachTenant: true })`: a run per tenant. A run is the tenant's that started it: its writes, dead letters and lineage are that tenant's |
+| **Flows waiting** | a wait is its tenant's: the same correlation in two tenants is two waits; an event resumes its tenant's flow only |
+| **Journals** | a chain per tenant: each from sequence 0, its own Merkle checkpoints and remembered size; every entry and checkpoint names the tenant (signed); `export()` names it, `platform-journal verify --tenant 4711` refuses another's. No tenant: `TENANT_REQUIRED`; `system()` writes the journal's own chain. MongoDB keeps `journal` and `tenantId` beside each other (index `journal_tenant_sequence`; a journal of before tenants has `journal_sequence`, which an admin drops) |
+
 ## Tenant data: mqs
 
 A message is its sender's tenant's (concept 4.4, RabbitMQ variant A):
