@@ -18,7 +18,7 @@ Look at what it can write. The generated schema has, for every entity, `add…`,
 
 ```graphql
 mutation {
-  updateAppointment(id: "cef8dc9e-…", input: { at: "2030-01-15T11:00:00.000Z" }) { _id at }
+  updateAppointment(id: "cef8dc9e-…", input: { at: "2030-01-15T11:00:00.000Z" }) { id at }
 }
 ```
 
@@ -78,9 +78,10 @@ curl -X POST localhost:3000/mcp -H 'Content-Type: application/json' \
           "at": { "type": "string", "format": "date-time", "description": "Start of the appointment, ISO 8601, e.g. 2030-01-15T10:00:00Z" }
         },
         "required": ["name", "phone", "at"]
-      }
+      },
+      "annotations": { "readOnlyHint": false, "destructiveHint": false }
     },
-    { "name": "list_appointments", … },
+    { "name": "list_appointments", …, "annotations": { "idempotentHint": true, "readOnlyHint": true } },
     { "name": "ontology_search", … },
     { "name": "ontology_describe_concept", … },
     { "name": "ontology_find_path", … },
@@ -92,7 +93,7 @@ curl -X POST localhost:3000/mcp -H 'Content-Type: application/json' \
 }
 ```
 
-No `update`, no `delete`, no `sendDueReminders`. The assistant books through `bookAppointment`, so Ada gets her confirmation and a double booking returns the existing appointment:
+The hints come from what each handler says it does: `bookAppointment` `.changes()`, `listAppointments` `.reads()`. No `update`, no `delete`, no `sendDueReminders`. The assistant books through `bookAppointment`, so Ada gets her confirmation and a double booking returns the existing appointment:
 
 ```sh
 curl -X POST localhost:3000/mcp -H 'Content-Type: application/json' -d '{

@@ -37,6 +37,13 @@ Every process gets an **identity**. When it calls another process, the platform 
 **The caller,** `appointments.yml`, says who it is and how to sign:
 
 ```yaml title="appointments.yml"
+schema: 1
+tenants:
+  type: memory
+  level: P1
+  app: appointments
+  tenants:
+    - { id: 01a29f8a-a5d5-7d41-8d69-23edc584e238, name: "appointments" }
 name: appointments
 
 # highlight-start
@@ -129,7 +136,7 @@ When appointments calls `service('NotificationsService')`, the platform now:
 2. asks the `workloads` identity provider for a token: subject `platform://workloads/appointments`, that audience, valid for five minutes,
 3. sends the call with `Authorization: Bearer …`.
 
-Notifications verifies the signature, the issuer and the audience before the handler runs. In the handler, `trigger.context.identity.workload.id` says which workload called.
+Notifications verifies the signature, the issuer and the audience before the handler runs. In the handler, `call.context.identity.workload.id` says which workload called.
 
 ## Run it again
 
@@ -184,7 +191,7 @@ curl -X POST localhost:3100/.registry/list
 | What a callee requires | `services[].identity.audience`. Discovery passes it to callers; with `remotes`, set `remotes[].identity.audience` |
 | Verifying | `idps[]`: `provider: platform-jwt` with `issuer` and `secret`. `https[].services[].auths[]` with `idp`, `identifies: service` and `audience` |
 | Propagation | `runtime.identity.propagation.serviceCalls: workload` (default) or `none`. User tokens are never forwarded; the call carries the workload's identity |
-| In handlers | `trigger.context.identity.workload` and `trigger.context.identity.subject` |
+| In handlers | `call.context.identity.workload` and `call.context.identity.subject` (in a route: `trigger.context`) |
 
 ## What you learned
 

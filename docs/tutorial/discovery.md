@@ -27,6 +27,13 @@ Application code doesn't change, again. The sample checks that every `.ts` file 
 **The registry:** a third, small process. In the sample, it keeps registrations in memory.
 
 ```yaml title="registry.yml"
+schema: 1
+tenants:
+  type: memory
+  level: P1
+  app: registry
+  tenants:
+    - { id: 01a29f8a-a5d5-7d41-8d69-23edc584e238, name: "registry" }
 name: registry
 
 # The phone book of the platform: services register here, and callers look them up.

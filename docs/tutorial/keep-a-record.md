@@ -69,7 +69,7 @@ A booking is a fact, so it's **appended**. A cancellation is an action, so it go
 // bookAppointment, after the appointment is created
 await this.journal('appointments')
     .type('appointment.booked', AppointmentRecord)
-    .actor(trigger)
+    .actor(call)
     .subject(`appointment:${appointment.id}`)
     .data({ at })
     .append();
@@ -77,12 +77,12 @@ await this.journal('appointments')
 // cancelAppointment, once the policy permitted it
 await this.journal('appointments')
     .type('appointment.cancelled', AppointmentRecord)
-    .actor(trigger)
+    .actor(call)
     .subject(`appointment:${id}`)
     .data({ at: appointment.at })
     .around(async () => {
         await found.delete();
-        await trigger.context.service('NotificationsService').method('appointmentCancelled').input(appointment).call();
+        await call.context.service('NotificationsService').method('appointmentCancelled').input(appointment).call();
     });
 ```
 
@@ -93,11 +93,15 @@ await this.journal('appointments')
 An `auditTrail` handler shows the record, and whether it verifies:
 
 ```ts title="appointments.ts"
-handler('auditTrail', t.object({}).optional(), AuditTrail, async (_input, trigger) => {
-    const journal = this.journal('appointments');
-    const entries = (await journal.read()).map(({ sequence, entry }) => ({ sequence, at: entry.at, type: entry.type, … }));
-    await trigger.ok({ intact: (await journal.verify()).ok, entries });
-}),
+handler('auditTrail')
+    .input(t.object({}).optional())
+    .output(AuditTrail)
+    .changes()
+    .do(async () => {
+        const journal = this.journal('appointments');
+        const entries = (await journal.read()).map(({ sequence, entry }) => ({ sequence, at: entry.at, type: entry.type, … }));
+        return { intact: (await journal.verify()).ok, entries };
+    }),
 ```
 
 ## Try it
@@ -116,9 +120,9 @@ curl -X POST localhost:3000/auditTrail
 {
   "intact": true,
   "entries": [
-    { "sequence": 0, "type": "appointment.booked", "subject": "appointment:…" },
-    { "sequence": 1, "type": "appointment.cancelled", "phase": "intent", "subject": "appointment:…" },
-    { "sequence": 2, "type": "appointment.cancelled", "phase": "outcome", "subject": "appointment:…", "outcome": { "ok": true } }
+    { "sequence": 0, "at": "…", "type": "appointment.booked", "subject": "appointment:…" },
+    { "sequence": 1, "at": "…", "type": "appointment.cancelled", "phase": "intent", "subject": "appointment:…" },
+    { "sequence": 2, "at": "…", "type": "appointment.cancelled", "phase": "outcome", "subject": "appointment:…", "outcome": { "ok": true } }
   ]
 }
 ```

@@ -17,16 +17,17 @@ import { Register, Service, handler, t } from '@3flows/platform';
 
 @Register()
 export class AppointmentsService extends Service {
-    handlers = () => [
-        handler(
-            'hello',
-            t.object({ name: t.string() }),
-            t.object({ message: t.string() }),
-            async ({ name }, trigger) => {
-                await trigger.ok({ message: `Hello ${name}, welcome to appointment reminders!` });
-            }
-        )
-    ];
+    handlers() {
+        return [
+            handler('hello')
+                .input(t.object({ name: t.string() }))
+                .output(t.object({ message: t.string() }))
+                .changes()
+                .do(async ({ name }) => {
+                    return { message: `Hello ${name}, welcome to appointment reminders!` };
+                })
+        ];
+    }
 }
 ```
 
@@ -35,6 +36,13 @@ export class AppointmentsService extends Service {
 YAML decides what runs and how it's exposed.
 
 ```yaml title="platform.yml"
+schema: 1
+tenants:
+  type: memory
+  level: P1
+  app: appointmentreminders
+  tenants:
+    - { id: 01a29f8a-a5d5-7d41-8d69-23edc584e238, name: "appointment-reminders" }
 name: appointment-reminders
 
 services:
@@ -47,6 +55,8 @@ https:
       - name: AppointmentsService
 ```
 
+- `schema: 1` is the format of this file. Platform refuses a configuration without it, and says which keys of an older version it found.
+- `tenants` says whose data this runtime keeps: here one customer, the practice (a *tenant*), and every call is theirs. The code knows nothing of it. A runtime for several practices is configuration too ([tenants](../configuration/tenants.md)); the tutorial stays with one.
 - `services` starts the service.
 - `https` exposes its handlers over HTTP on port 3000.
 
@@ -78,7 +88,7 @@ Every handler is also available through JSON-RPC at `POST /.jsonrpc`, and the pl
 
 - **Code lives in services, and YAML decides what runs.**
 - `@Register()` makes a class available to YAML.
-- Handlers declare their input and output with `t` (Zod) and answer with `trigger.ok(...)`. The [next chapter](./book-an-appointment.md) shows why those two schemas matter.
+- A handler is `handler(name)…do(fn)`: it declares its input and output with `t` (Zod), says what it does (`.reads()`), and returns its answer. The [next chapter](./book-an-appointment.md) shows why those two schemas matter.
 
 ## Reviewer's view
 

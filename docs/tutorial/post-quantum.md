@@ -23,6 +23,13 @@ Then the next question: which of our connections actually use it? Node 24 alread
 One section, for the whole process:
 
 ```yaml title="platform.yml"
+schema: 1
+tenants:
+  type: memory
+  level: P1
+  app: appointmentreminders
+  tenants:
+    - { id: 01a29f8a-a5d5-7d41-8d69-23edc584e238, name: "appointment-reminders" }
 name: appointment-reminders
 
 # highlight-start

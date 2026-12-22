@@ -17,7 +17,7 @@ Read `platform.yml`. Everything is declared there, isn't it?
 The YAML is what you *asked for*, not what's *running*:
 
 - `${{ MONGO_URL }}` and, from the [next chapter](./vaults.md), `$vault` references are resolved at startup. The file doesn't say what they resolved to, or whether they did.
-- Defaults aren't in the file. Neither are the platform's own services: the YAML lists four services, but 36 are running.
+- Defaults aren't in the file. Neither are the platform's own services: the YAML lists four services, but 38 are running.
 - Which version of the app is deployed? Which handlers does it have, with which contracts? Which domains, which connectors, and are they healthy? The YAML doesn't know; the code and the process do.
 - After a reload, or in a pod three deployments later, nobody is sure the file in the repository is the file that was loaded.
 
@@ -37,7 +37,7 @@ admins:
     useHttp: api
     path: /admin
     enabled: true
-    readonly: true
+    readOnly: true
 ```
 
 | Endpoint | Describes |
@@ -50,7 +50,7 @@ admins:
 | `GET /admin/api/domains` | Domains with entities, keys and relationships |
 | `GET /admin/api/ontologies` | Ontology projections and where they're served |
 | `GET /admin/api/graphqls` | GraphQL endpoints and what they expose |
-| `POST /admin/api/reload` | Reloads the configuration. Only with `readonly: false` and `allowReload: true` |
+| `POST /admin/api/reload` | Reloads the configuration. Only with `readOnly: false` and `allowReload: true` |
 
 ### In code: `Platform.inspect()`
 
@@ -81,9 +81,11 @@ curl localhost:3000/admin/api/summary
 ```json
 {
   "running": true,
-  "readonly": true,
+  "schema": 1,
+  "readOnly": true,
   "reloadEnabled": false,
-  "services": { "total": 36, "ready": 36, "failed": 0 },
+  "graphqlConsole": true,
+  "services": { "total": 38, "ready": 38, "failed": 0 },
   "entities": { "total": 2 },
   "domains": { "total": 1 },
   "ontologies": { "total": 1 },
@@ -91,7 +93,7 @@ curl localhost:3000/admin/api/summary
 }
 ```
 
-36 services: your four services, four pipelines, the flow and the Slack connector, plus the platform's own services for `docs`, `kv`, `sqls`, `mqs`, timers, GraphQL, MCP and so on.
+38 services: your four services, four pipelines, the flow and the Slack connector, plus the platform's own services for `docs`, `kv`, `sqls`, `mqs`, timers, GraphQL, MCP, the tenants and their catalog, and so on.
 
 ```sh
 curl localhost:3000/admin/api/entities

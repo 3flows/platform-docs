@@ -76,26 +76,28 @@ Dead letters are documents in `docs`, in the `datahub` database. A small handler
 
 ```ts title="exchange.ts"
 // Records the pipelines could not process, newest first, with the input as it arrived.
-handler('deadLetters', t.object({}).optional(), t.array(DeadLetter), async (_input, trigger) => {
-    const deadLetters = await trigger.context
-        .doc()
-        .db('datahub')
-        .collection('dead_letters')
-        .find({})
-        .sort({ createdAt: -1 })
-        .all<any>();
-
-    await trigger.ok(
-        deadLetters.map(({ pipeline, runId, stage, input, error, createdAt }) => ({
-            pipeline,
-            runId,
-            stage,
-            input,
-            error: error.message,
-            createdAt
-        }))
-    );
-}),
+handler('deadLetters')
+    .input(t.object({}).optional())
+    .output(t.array(DeadLetter))
+    .changes()
+    .do(async (_input, { context }) => {
+        const deadLetters = await context
+            .doc()
+            .db('datahub')
+            .collection('dead_letters')
+            .find({})
+            .sort({ createdAt: -1 })
+            .all<any>();
+    
+        return deadLetters.map(({ pipeline, runId, stage, input, error, createdAt }) => ({
+                pipeline,
+                runId,
+                stage,
+                input,
+                error: error.message,
+                createdAt
+            }));
+    }),
 ```
 
 **No YAML changes.** Dead letters use the `docs` store that's already there.

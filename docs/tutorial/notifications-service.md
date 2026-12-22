@@ -45,23 +45,37 @@ Nothing breaks today. The problem is what you can't do:
 ```ts title="notifications.ts"
 @Register()
 export class NotificationsService extends Service {
-    handlers = () => [
-        // Accept the event quickly; the SMS is sent asynchronously from the queue.
-        handler('appointmentBooked', Appointment, t.object({ queued: t.boolean() }), async (appointment, trigger) => {
-            await trigger.context.mq().queue('confirmations').send(appointment);
-            await trigger.ok({ queued: true });
-        }),
-
-        handler('sendReminder', Appointment, t.object({ sent: t.boolean() }), async ({ name, phone, at }, trigger) => {
-            await trigger.context.sms().to(phone).body(`Reminder: ${name}, your appointment is on ${at}.`).send();
-            await trigger.ok({ sent: true });
-        }),
-
-        // Shows what the SMS provider delivered; handy with the memory provider.
-        handler('outbox', t.object({}).optional(), t.any(), async (_input, trigger) => {
-            await trigger.ok(await trigger.context.sms().info());
-        })
-    ];
+    handlers() {
+        return [
+            // Accept the event quickly; the SMS is sent asynchronously from the queue.
+            handler('appointmentBooked')
+                .input(Appointment)
+                .output(t.object({ queued: t.boolean() }))
+                .changes()
+                .do(async (appointment, { context }) => {
+                    await context.mq().queue('confirmations').send(appointment);
+                    return { queued: true };
+                }),
+    
+            handler('sendReminder')
+                .input(Appointment)
+                .output(t.object({ sent: t.boolean() }))
+                .changes()
+                .do(async ({ name, phone, at }, { context }) => {
+                    await context.sms().to(phone).body(`Reminder: ${name}, your appointment is on ${at}.`).send();
+                    return { sent: true };
+                }),
+    
+            // Shows what the SMS provider delivered; handy with the memory provider.
+            handler('outbox')
+                .input(t.object({}).optional())
+                .output(t.any())
+                .changes()
+                .do(async (_input, { context }) => {
+                    return await context.sms().info();
+                })
+        ];
+    }
 
     routes(): Route {
         const route = super.routes();
@@ -79,16 +93,20 @@ export class NotificationsService extends Service {
 `AppointmentsService` no longer knows anything about SMS. It calls the notifications service **by name**, and imports nothing from it:
 
 ```ts title="appointments.ts"
-handler('bookAppointment', BookAppointment, Appointment, async (input, trigger) => {
-    const { doc, service } = trigger.context;
-    const appointment: Appointment = { id: randomUUID(), ...input };
-
-    await doc().collection('appointments').by(appointment.id).set(appointment);
-    // highlight-next-line
-    await service('NotificationsService').method('appointmentBooked').input(appointment).call();
-
-    await trigger.ok(appointment);
-}),
+handler('bookAppointment')
+    .input(BookAppointment)
+    .output(Appointment)
+    .changes()
+    .do(async (input, { context }) => {
+        const { doc, service } = context;
+        const appointment: Appointment = { id: randomUUID(), ...input };
+    
+        await doc().collection('appointments').by(appointment.id).set(appointment);
+        // highlight-next-line
+        await service('NotificationsService').method('appointmentBooked').input(appointment).call();
+    
+        return appointment;
+    }),
 ```
 
 and, in the reminder run:

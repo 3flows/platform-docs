@@ -79,13 +79,17 @@ async function toAppointment(appointment: InstanceType<typeof Appointments>): Pr
     };
 }
 
-handler('bookAppointment', BookAppointment, Appointment, async ({ name, phone, at }, trigger) => {
-    const customer = await findOrCreateCustomer(name, phone);
-    const appointment = await toAppointment(await Appointments.create({ at, customer: customer.reference() }));
-
-    await trigger.context.service('NotificationsService').method('appointmentBooked').input(appointment).call();
-    await trigger.ok(appointment);
-}),
+handler('bookAppointment')
+    .input(BookAppointment)
+    .output(Appointment)
+    .changes()
+    .do(async ({ name, phone, at }, { context }) => {
+        const customer = await findOrCreateCustomer(name, phone);
+        const appointment = await toAppointment(await Appointments.create({ at, customer: customer.reference() }));
+    
+        await context.service('NotificationsService').method('appointmentBooked').input(appointment).call();
+        return appointment;
+    }),
 ```
 
 The public API, meaning the handler contracts, stays the same. `NotificationsService` is untouched.

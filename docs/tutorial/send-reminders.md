@@ -86,9 +86,13 @@ routes(): Route {
 We also expose the run as a handler, so you can trigger it by hand and tests don't have to wait for the clock:
 
 ```ts title="services.ts"
-handler('sendDueReminders', t.object({}).optional(), t.object({ sent: t.number() }), async (_input, trigger) => {
-    await trigger.ok({ sent: await sendDueReminders(trigger.context) });
-})
+handler('sendDueReminders')
+    .input(t.object({}).optional())
+    .output(t.object({ sent: t.number() }))
+    .changes()
+    .do(async (_input, { context }) => {
+        return { sent: await sendDueReminders(context) };
+    })
 ```
 
 The schedule lives in YAML:

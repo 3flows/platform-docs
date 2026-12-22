@@ -109,6 +109,13 @@ npmPreapprovedPackages:
 ### `platform.yml`
 
 ```yaml title="platform.yml"
+schema: 1
+tenants:
+  type: memory
+  level: P1
+  app: myplatformapp
+  tenants:
+    - { id: 01a29fb0-95eb-7ccb-a208-3778ea479390, name: "my-platform-app" }
 name: my-platform-app
 
 # One HTTP server. There are no services on it yet, but /health, /ping and /metrics already work.

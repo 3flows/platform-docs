@@ -37,19 +37,27 @@ The obvious fix is a database driver: `npm install mongodb`, a connection string
 Appointments are documents, so we use the platform's `docs` primitive. The array goes away. Both handlers use `docs` instead:
 
 ```ts title="services.ts"
-handler('bookAppointment', BookAppointment, Appointment, async (input, trigger) => {
-    const appointment: Appointment = { id: randomUUID(), ...input };
-    // highlight-next-line
-    await trigger.context.doc().collection('appointments').by(appointment.id).set(appointment);
-    await trigger.ok(appointment);
-}),
+handler('bookAppointment')
+    .input(BookAppointment)
+    .output(Appointment)
+    .changes()
+    .do(async (input, { context }) => {
+        const appointment: Appointment = { id: randomUUID(), ...input };
+        // highlight-next-line
+        await context.doc().collection('appointments').by(appointment.id).set(appointment);
+        return appointment;
+    }),
 
-handler('listAppointments', t.object({}).optional(), t.array(Appointment), async (_input, trigger) => {
-    // highlight-start
-    const appointments = await trigger.context.doc().collection('appointments').find({}).all<Appointment>();
-    await trigger.ok(appointments);
-    // highlight-end
-})
+handler('listAppointments')
+    .input(t.object({}).optional())
+    .output(t.array(Appointment))
+    .reads()
+    .do(async (_input, { context }) => {
+        // highlight-start
+        const appointments = await context.doc().collection('appointments').find({}).all<Appointment>();
+        return appointments;
+        // highlight-end
+    })
 ```
 
 Then tell the platform that this application needs a document store:
@@ -60,7 +68,7 @@ docs:
     type: memory
 ```
 
-`trigger.context` is how a handler reaches infrastructure: `doc()`, `kv()`, `blob()`, `mq()`, `sms()`, `sql()`, `vault()` and more. Which implementation is behind it is configuration.
+The call's `context` (`.do(async (input, { context }) => …)`) is how a handler reaches infrastructure: `doc()`, `kv()`, `blob()`, `mq()`, `sms()`, `sql()`, `vault()` and more. Which implementation is behind it is configuration.
 
 ## Run it again
 

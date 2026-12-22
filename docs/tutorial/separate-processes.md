@@ -39,6 +39,13 @@ That's the booking handler, the reminder timer and the `notify-practice` step of
 **Notifications process:** exposes its handlers on port 3001, and owns SMS, the Twilio secret and the confirmations queue.
 
 ```yaml title="notifications.yml"
+schema: 1
+tenants:
+  type: memory
+  level: P1
+  app: notifications
+  tenants:
+    - { id: 01a29f8a-a5d5-7d41-8d69-23edc584e238, name: "notifications" }
 name: notifications
 
 services:
@@ -87,6 +94,13 @@ mqs:
 **Appointments process:** everything else. It no longer runs notifications, and gets a `remotes` entry instead. Compared to the last chapter's `platform.yml`:
 
 ```yaml title="appointments.yml"
+schema: 1
+tenants:
+  type: memory
+  level: P1
+  app: appointments
+  tenants:
+    - { id: 01a29f8a-a5d5-7d41-8d69-23edc584e238, name: "appointments" }
 # highlight-next-line
 name: appointments
 

@@ -20,17 +20,27 @@ import { Register, Service, handler, t } from '@3flows/platform';
 export class AppointmentsService extends Service {
     appointments: any[] = [];
 
-    handlers = () => [
-        handler('bookAppointment', t.any(), t.any(), async (input, trigger) => {
-            const appointment = { id: randomUUID(), ...input };
-            this.appointments.push(appointment);
-            await trigger.ok(appointment);
-        }),
-
-        handler('listAppointments', t.any(), t.any(), async (_input, trigger) => {
-            await trigger.ok(this.appointments);
-        })
-    ];
+    handlers() {
+        return [
+            handler('bookAppointment')
+                .input(t.any())
+                .output(t.any())
+                .changes()
+                .do(async (input) => {
+                    const appointment = { id: randomUUID(), ...input };
+                    this.appointments.push(appointment);
+                    return appointment;
+                }),
+    
+            handler('listAppointments')
+                .input(t.any())
+                .output(t.any())
+                .reads()
+                .do(async () => {
+                    return this.appointments;
+                })
+        ];
+    }
 }
 ```
 
@@ -85,19 +95,29 @@ export class AppointmentsService extends Service {
     // Problem: this list lives in memory of this one instance and is lost on restart.
     appointments: Appointment[] = [];
 
-    handlers = () => [
-        // highlight-next-line
-        handler('bookAppointment', BookAppointment, Appointment, async (input, trigger) => {
-            const appointment = { id: randomUUID(), ...input };
-            this.appointments.push(appointment);
-            await trigger.ok(appointment);
-        }),
-
-        // highlight-next-line
-        handler('listAppointments', t.object({}).optional(), t.array(Appointment), async (_input, trigger) => {
-            await trigger.ok(this.appointments);
-        })
-    ];
+    handlers() {
+        return [
+            // highlight-next-line
+            handler('bookAppointment')
+                .input(BookAppointment)
+                .output(Appointment)
+                .changes()
+                .do(async (input) => {
+                    const appointment = { id: randomUUID(), ...input };
+                    this.appointments.push(appointment);
+                    return appointment;
+                }),
+    
+            // highlight-next-line
+            handler('listAppointments')
+                .input(t.object({}).optional())
+                .output(t.array(Appointment))
+                .reads()
+                .do(async () => {
+                    return this.appointments;
+                })
+        ];
+    }
 }
 ```
 
@@ -106,7 +126,7 @@ export class AppointmentsService extends Service {
 | Contract | Checked | When it fails |
 |---|---|---|
 | Input schema | Before your handler runs | `400`, `INVALID_INPUT`. Your code never sees the request |
-| Output schema | In `trigger.ok(...)` | `500`, `INVALID_OUTPUT`. A malformed answer never leaves the service |
+| Output schema | In what `do` returns | `500`, `INVALID_OUTPUT`. A malformed answer never leaves the service |
 
 ## Run it again
 
@@ -130,7 +150,7 @@ curl -X POST localhost:3000/bookAppointment -H 'Content-Type: application/json' 
 }
 ```
 
-Bob isn't stored. `code` says what went wrong, and `errors` says where, never with the values that were sent. JSON-RPC callers get the same contract, with the details of what's wrong:
+Bob isn't stored. `code` says what went wrong, and `errors` says where, never with the values that were sent. JSON-RPC callers get the same contract, with the same `errors`:
 
 ```sh
 curl -X POST localhost:3000/.jsonrpc -H 'Content-Type: application/json' \
@@ -145,8 +165,11 @@ curl -X POST localhost:3000/.jsonrpc -H 'Content-Type: application/json' \
     "code": "INVALID_INPUT",
     "message": "Invalid input for handler bookAppointment",
     "data": {
-      "name": "ZodError",
-      "message": "[{ \"path\": [\"phone\"], \"message\": \"Invalid input: expected string, received undefined\" … }, { \"path\": [\"at\"], \"message\": \"Invalid ISO datetime\" … }]"
+      "status": 400,
+      "errors": [
+        { "path": "phone", "message": "Invalid input: expected string, received undefined" },
+        { "path": "at", "message": "Invalid ISO datetime" }
+      ]
     }
   }
 }

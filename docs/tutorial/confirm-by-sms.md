@@ -37,23 +37,27 @@ Run it on a laptop without the variables: Twilio answers `401`, `fetch` doesn't 
 SMS is a platform primitive, like `docs`. The handler says *what* to send, YAML says *through which provider*:
 
 ```ts title="services.ts"
-handler('bookAppointment', BookAppointment, Appointment, async (input, trigger) => {
-    // highlight-next-line
-    const { doc, sms, log } = trigger.context;
-    const appointment: Appointment = { id: randomUUID(), ...input };
-
-    await doc().collection('appointments').by(appointment.id).set(appointment);
-
-    // highlight-start
-    await sms()
-        .to(appointment.phone)
-        .body(`Hi ${appointment.name}, your appointment on ${appointment.at} is confirmed.`)
-        .send();
-    log().stack(`Confirmation SMS sent to ${appointment.phone}`).info();
-    // highlight-end
-
-    await trigger.ok(appointment);
-}),
+handler('bookAppointment')
+    .input(BookAppointment)
+    .output(Appointment)
+    .changes()
+    .do(async (input, { context }) => {
+        // highlight-next-line
+        const { doc, sms, log } = context;
+        const appointment: Appointment = { id: randomUUID(), ...input };
+    
+        await doc().collection('appointments').by(appointment.id).set(appointment);
+    
+        // highlight-start
+        await sms()
+            .to(appointment.phone)
+            .body(`Hi ${appointment.name}, your appointment on ${appointment.at} is confirmed.`)
+            .send();
+        log().stack(`Confirmation SMS sent to ${appointment.phone}`).info();
+        // highlight-end
+    
+        return appointment;
+    }),
 ```
 
 ```yaml title="platform.yml"

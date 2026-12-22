@@ -35,7 +35,7 @@ await doc().collection('appointments').by(appointment.id).set(appointment);
 // Don't wait for the SMS provider.
 sms().to(appointment.phone).body(`Hi ${appointment.name}, …`).send();
 
-await trigger.ok(appointment);
+return appointment;
 ```
 
 Book Ada: the answer comes right away, and the SMS follows.
@@ -59,19 +59,23 @@ Bob gets `200`, and then **the whole server is gone.** The failed `send()` is a 
 Booking publishes an event and answers. The SMS moves out of the request into a **queue route**, which the platform runs and whose errors it owns:
 
 ```ts title="services.ts"
-handler('bookAppointment', BookAppointment, Appointment, async (input, trigger) => {
-    // highlight-next-line
-    const { doc, mq } = trigger.context;
-    const appointment: Appointment = { id: randomUUID(), ...input };
-
-    await doc().collection('appointments').by(appointment.id).set(appointment);
-    // highlight-start
-    // Don't wait for the SMS provider: publish an event and answer right away.
-    await mq().queue('appointment-booked').send(appointment);
-    // highlight-end
-
-    await trigger.ok(appointment);
-}),
+handler('bookAppointment')
+    .input(BookAppointment)
+    .output(Appointment)
+    .changes()
+    .do(async (input, { context }) => {
+        // highlight-next-line
+        const { doc, mq } = context;
+        const appointment: Appointment = { id: randomUUID(), ...input };
+    
+        await doc().collection('appointments').by(appointment.id).set(appointment);
+        // highlight-start
+        // Don't wait for the SMS provider: publish an event and answer right away.
+        await mq().queue('appointment-booked').send(appointment);
+        // highlight-end
+    
+        return appointment;
+    }),
 ```
 
 ```ts title="services.ts"

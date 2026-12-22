@@ -26,7 +26,7 @@ yarn step:10
 curl -X POST localhost:3000/bookAppointment -H 'Content-Type: application/json' \
   -d '{"name":"Ada","phone":"+15550000001","at":"2030-01-15T10:00:00.000Z"}'
 curl -X POST localhost:3000/graphql -H 'Content-Type: application/json' \
-  -d '{"query":"mutation { addCustomer(input: { name: \"Ada Lovelace\", phone: \"+15550000001\" }) { _id } }"}'
+  -d '{"query":"mutation { createCustomer(input: { name: \"Ada Lovelace\", phone: \"+15550000001\" }) { id } }"}'
 curl -X POST localhost:3000/graphql -H 'Content-Type: application/json' \
   -d '{"query":"{ customers { totalCount elements { name phone appointments { totalCount } } } }"}'
 ```
@@ -82,21 +82,25 @@ export const Scheduling = domain('Scheduling', (d) => {
 Same phone, same ID. `Customers.create(...)` with a known phone number updates the customer instead of adding a second one. Booking no longer needs the lookup, and the `findOrCreateCustomer` helper is gone:
 
 ```ts title="appointments.ts"
-handler('bookAppointment', BookAppointment, Appointment, async ({ name, phone, at }, trigger) => {
-    // highlight-start
-    // The phone number identifies the customer: same phone, same customer. No lookup needed.
-    const customer = await Customers.create({ name, phone });
-
-    // Customer and time identify the appointment, so booking twice returns the same appointment.
-    const id = Appointments.identify({ customer: customer.reference(), at })!;
-    const existing = await Appointments.findById(id);
-    if (existing) return trigger.ok(await toAppointment(existing));
-    // highlight-end
-
-    const appointment = await toAppointment(await Appointments.create({ at, customer: customer.reference() }));
-    await trigger.context.service('NotificationsService').method('appointmentBooked').input(appointment).call();
-    await trigger.ok(appointment);
-}),
+handler('bookAppointment')
+    .input(BookAppointment)
+    .output(Appointment)
+    .changes()
+    .do(async ({ name, phone, at }, { context }) => {
+        // highlight-start
+        // The phone number identifies the customer: same phone, same customer. No lookup needed.
+        const customer = await Customers.create({ name, phone });
+    
+        // Customer and time identify the appointment, so booking twice returns the same appointment.
+        const id = Appointments.identify({ customer: customer.reference(), at })!;
+        const existing = await Appointments.findById(id);
+        if (existing) return await toAppointment(existing);
+        // highlight-end
+    
+        const appointment = await toAppointment(await Appointments.create({ at, customer: customer.reference() }));
+        await context.service('NotificationsService').method('appointmentBooked').input(appointment).call();
+        return appointment;
+    }),
 ```
 
 `Appointments.identify(...)` computes the ID an appointment *would* have, without touching the store. A double-clicked booking now returns the existing appointment and sends no second confirmation.
@@ -129,7 +133,7 @@ curl -X POST localhost:3000/bookAppointment -H 'Content-Type: application/json' 
 | | |
 |---|---|
 | Declaration | `d.entity(name, fields, { key: ['phone'] })`. Key fields must be fields of the entity |
-| Derivation | A UUID v5 of the entity name and the key values. Stable across processes, restarts and machines |
+| Derivation | A UUID v5 of the entity name, the tenant and the key values. Stable across processes, restarts and machines; the same key of two tenants is two entities |
 | References as keys | A reference contributes the ID of the referenced entity: `['customer', 'at']` |
 | Explicit IDs | An `_id` or `id` in the data still wins |
 | Missing key values | Rejected: `Key field phone of Customer is missing` |

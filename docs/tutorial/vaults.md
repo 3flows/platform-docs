@@ -218,7 +218,7 @@ Every backend is described in the [vaults reference](../configuration/vaults.md)
 This app doesn't need secrets in code: every credential belongs to a provider, and providers get theirs from YAML. When code does need a secret itself, for example to sign a webhook for a partner, it reads the secret through the context, like any other infrastructure:
 
 ```ts
-const signingKey = await trigger.context.vault().secret('partner-webhooks').key('signingKey').get<string>();
+const signingKey = await context.vault().secret('partner-webhooks').key('signingKey').get<string>();
 ```
 
 ## What you learned

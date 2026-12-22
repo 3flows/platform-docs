@@ -138,31 +138,37 @@ The flow waits for the event `referrals.reviewed`, correlated by its run ID. A s
 
 ```ts title="reception.ts"
 // Referral batches waiting for a decision. Flow runs are documents, so this is a query.
-handler('pendingReviews', t.object({}).optional(), t.array(PendingReview), async (_input, trigger) => {
-    const runs = await trigger.context
-        .doc()
-        .db('datahub')
-        .collection('flow_runs')
-        .find({ name: 'referrals', status: 'waiting' })
-        .sort({ startedAt: 1 })
-        .all<any>();
-
-    await trigger.ok(
-        runs.map(({ runId, input, startedAt }) => ({ runId, practice: input.practice, referrals: input.referrals, since: startedAt }))
-    );
-}),
+handler('pendingReviews')
+    .input(t.object({}).optional())
+    .output(t.array(PendingReview))
+    .changes()
+    .do(async (_input, { context }) => {
+        const runs = await context
+            .doc()
+            .db('datahub')
+            .collection('flow_runs')
+            .find({ name: 'referrals', status: 'waiting' })
+            .sort({ startedAt: 1 })
+            .all<any>();
+    
+        return runs.map(({ runId, input, startedAt }) => ({ runId, practice: input.practice, referrals: input.referrals, since: startedAt }));
+    }),
 
 // Reception's decision resumes the waiting flow exactly where it stopped.
-handler('reviewReferrals', ReviewReferrals, ReviewResult, async ({ runId, accepted, by }, trigger) => {
-    // highlight-start
-    const report = await Platform.get<Flows>('flows').resume({
-        event: 'referrals.reviewed',
-        correlation: runId,
-        payload: { accepted, by }
-    });
-    // highlight-end
-    await trigger.ok({ status: report.status, output: report.output });
-})
+handler('reviewReferrals')
+    .input(ReviewReferrals)
+    .output(ReviewResult)
+    .changes()
+    .do(async ({ runId, accepted, by }) => {
+        // highlight-start
+        const report = await Platform.get<Flows>('flows').resume({
+            event: 'referrals.reviewed',
+            correlation: runId,
+            payload: { accepted, by }
+        });
+        // highlight-end
+        return { status: report.status, output: report.output };
+    })
 ```
 
 The `payload` becomes `ctx.event` in the flow.

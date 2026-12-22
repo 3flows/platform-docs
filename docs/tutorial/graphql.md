@@ -13,9 +13,9 @@ title: 10. GraphQL
 A handler per screen:
 
 ```ts
-handler('customersWithAppointments', t.object({ sort: t.string().optional(), first: t.number().optional() }), t.array(CustomerWithAppointments), …),
-handler('appointmentsWithCustomer', …),
-handler('customerByPhone', …),
+handler('customersWithAppointments').input(t.object({ sort: t.string().optional(), first: t.number().optional() })).output(t.array(CustomerWithAppointments)).reads().do(…),
+handler('appointmentsWithCustomer')…do(…),
+handler('customerByPhone')…do(…),
 ```
 
 Each is a few lines, and the first screen ships.
@@ -71,7 +71,7 @@ That's a complete GraphQL API at `http://localhost:3000/graphql`, including the 
 
 ```graphql
 mutation {
-  addCustomer(input: { name: "Cleo", phone: "+15550000003" }) { _id name }
+  createCustomer(input: { name: "Cleo", phone: "+15550000003" }) { id name }
 }
 ```
 
@@ -82,15 +82,14 @@ For every entity, here `Customer`:
 | Kind | Fields |
 |---|---|
 | Queries | `customer(id)`, `customers(first, offset, sort, find, combine, match)`, `countCustomers(...)` |
-| Mutations | `addCustomer`, `updateCustomer`, `deleteCustomer` |
+| Mutations | `createCustomer`, `updateCustomer`, `deleteCustomer` |
 | Relationships | `Appointment.customer`, the inverse `Customer.appointments`, plus assign and clear mutations |
-| Built-ins | `ping`, `health`, `metrics`, `openapiJson` |
 
 Input validation uses the same entity schemas. Invalid mutations are rejected.
 
 ## Your own handlers in GraphQL
 
-`services` adds the handlers of `AppointmentsService` to the same schema. Each handler becomes a GraphQL field, with arguments and result type inferred from its schemas:
+`services` adds the handlers of `AppointmentsService` to the same schema, with arguments and result type inferred from their schemas. What a handler says it does decides where: `listAppointments` `.reads()`, so it is a `Query` field; `bookAppointment` and `sendDueReminders` change something, so they are `Mutation`s:
 
 ```graphql
 {
@@ -98,7 +97,7 @@ Input validation uses the same entity schemas. Invalid mutations are rejected.
 }
 ```
 
-Handlers without parameters, like `listAppointments`, become fields without arguments. Inputs with fields are passed as a single `parameter` argument.
+Handlers without input, like `listAppointments`, become fields without arguments. An input is passed as one `input` argument: `mutation { bookAppointment(input: { name: "Ada", phone: "+15550000001", at: "2030-01-15T10:00:00Z" }) { id name } }`.
 
 GraphQL can also run on its own port (`port` instead of `useHttp`), with `playground`, `introspection` and `auth` options. See the [GraphQL reference](../configuration/graphqls.md).
 
@@ -119,7 +118,7 @@ Ada booked through the API. Now the front-end team builds a "new customer" form 
 
 ```graphql
 mutation {
-  addCustomer(input: { name: "Ada Lovelace", phone: "+15550000001" }) { _id }
+  createCustomer(input: { name: "Ada Lovelace", phone: "+15550000001" }) { id }
 }
 ```
 

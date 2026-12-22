@@ -81,24 +81,29 @@ policies:
 The handler asks, then does what it was told:
 
 ```ts title="appointments.ts"
-handler('cancelAppointment', CancelAppointment, Cancelled, async ({ id }, trigger) => {
-    const found = await Appointments.findById(id);
-    if (!found) return trigger.notFound(`There is no appointment ${id}`);
-    const appointment = await toAppointment(found);
-
-    // highlight-start
-    await this.policy('appointments')
-        .from(trigger) // who asks, from their token (nobody yet: the app has no login)
-        .action('appointment.cancel')
-        .resource({ type: 'appointment', id, hoursAhead: (new Date(appointment.at).getTime() - Date.now()) / HOUR })
-        .fulfils('notify-customer') // the obligations this handler carries out
-        .authorize(); // anything but a permit: 403, with the policy's code
-    // highlight-end
-
-    await found.delete();
-    await trigger.context.service('NotificationsService').method('appointmentCancelled').input(appointment).call();
-    await trigger.ok({ id, cancelled: true });
-}),
+handler('cancelAppointment')
+    .input(CancelAppointment)
+    .output(Cancelled)
+    .changes()
+    .errors({ NOT_FOUND: 404 })
+    .do(async ({ id }, call) => {
+        const found = await Appointments.findById(id);
+        if (!found) return call.fail('NOT_FOUND', `There is no appointment ${id}`);
+        const appointment = await toAppointment(found);
+    
+        // highlight-start
+        await this.policy('appointments')
+            .from(call) // who asks, from their token (nobody yet: the app has no login)
+            .action('appointment.cancel')
+            .resource({ type: 'appointment', id, hoursAhead: (new Date(appointment.at).getTime() - Date.now()) / HOUR })
+            .fulfils('notify-customer') // the obligations this handler carries out
+            .authorize(); // anything but a permit: 403, with the policy's code
+        // highlight-end
+    
+        await found.delete();
+        await call.context.service('NotificationsService').method('appointmentCancelled').input(appointment).call();
+        return { id, cancelled: true };
+    }),
 ```
 
 `NotificationsService` gets an `appointmentCancelled` handler that sends the SMS. Nothing else changes.

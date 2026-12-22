@@ -13,9 +13,13 @@ title: 21. Operate it
 A handler for the load balancer:
 
 ```ts
-handler('health', t.object({}).optional(), t.object({ status: t.string() }), async (_input, trigger) => {
-    await trigger.ok({ status: 'OK' });
-});
+handler('health')
+    .input(t.object({}).optional())
+    .output(t.object({ status: t.string() }))
+    .changes()
+    .do(async () => {
+        return { status: 'OK' };
+    });
 ```
 
 ## Where it breaks

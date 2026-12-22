@@ -86,19 +86,18 @@ const DECLINE = 'x';
 
 // inside ReceptionService.handlers
 // Ask reception in its Slack channel. The message's timestamp identifies the batch from now on.
-handler(
-    'askForReview',
-    t.object({ practice: t.string(), count: t.number() }),
-    t.object({ ts: t.string() }),
-    async ({ practice, count }, trigger) => {
-        const message = await slack(trigger.context)
+handler('askForReview')
+    .input(t.object({ practice: t.string(), count: t.number() }))
+    .output(t.object({ ts: t.string() }))
+    .changes()
+    .do(async ({ practice, count }, { context }) => {
+        const message = await slack(context)
             .connector('reception')
             .channel(RECEPTION_CHANNEL)
             .message(`${count} referrals from ${practice} are waiting for review. React with :${ACCEPT}: to accept or :${DECLINE}: to decline.`)
             .send();
-        await trigger.ok({ ts: message.ts! });
-    }
-)
+        return { ts: message.ts! };
+    })
 ```
 
 **Decide in Slack.** A connector route turns a reaction into the flow's event. The `reviewReferrals` handler is gone:
@@ -294,7 +293,7 @@ Platform.inspect().connectors[0].health;
 | Part | What it does |
 |---|---|
 | `connectors[]` | `name`, `type` (`slack`, `slack-memory`, …), `parameters` (credentials, as `$vault` references), `useHttp` and `path` for inbound events |
-| Operations | Handlers of the connector service. Call them with the package's helper, `trigger.context.connector(name).call(method, input)`, or `service(name)`. Expose them over HTTP only with an explicit `https[].services` entry |
+| Operations | Handlers of the connector service. Call them with the package's helper, `context.connector(name).call(method, input)`, or `service(name)`. Expose them over HTTP only with an explicit `https[].services` entry |
 | Events | `route.connector(name).event(type).do(fn)`. Delivered through the queue `connectors.<name>.events`, or `events.queue`. The service needs an `mqs[].use` entry |
 | Intake | `POST /connectors/<name>/events`: signature check, handshake, parse, duplicate check, enqueue, `200` |
 | Duplicates | Events are claimed by provider event ID in the `idempotencies` store, for `events.idempotency.ttlSeconds` (default one day) |
