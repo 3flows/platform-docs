@@ -20,7 +20,7 @@ tenants:
 |---|---|---|
 | `type` | | Where the catalog is: `memory` (listed here), `docs` (a collection of a `docs` store), `http` (a control plane) |
 | `level` | | How this runtime stores (below) |
-| `app` | | The app's name in physical names (`app1`, `app1_4711`): lowercase letters, digits, single hyphens, at most 26 characters |
+| `app` | | The app's name in physical names (`app1`, `app1_4711`): lowercase letters and digits, a letter first, at most 26 characters (no hyphen: `app1-4711` names a bucket) |
 | `claim` | | Where a request's tenant is in its verified token (`org_id`). No default: a guessed claim could mix tenants up |
 | `organizationClaim` | | Where the token names the tenant's organization, when it names no tenant |
 | `header` | `x-tenant` | The header a request chooses its tenant by, among those its token allows |
