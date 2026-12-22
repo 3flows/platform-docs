@@ -57,6 +57,7 @@ function.
 | `.idempotent()` | Running it twice is running it once: a change that may be retried |
 | `.errors({ CODE: status })` | The codes it fails with: what `fail` takes, OpenAPI's responses, the MCP tool's description |
 | `.tool({ name, grounded, requiresConfirmation, … })` | How it is offered to models ([MCP](../configuration/mcps.md), Intelligence) |
+| `.around(fn)` | Runs `(input, call, next, handler) => answer` around `do`: before and after it, an answer of its own, or `next` with another input. More than one: the first is outermost |
 | `.do(fn)` | The handler |
 
 Each step returns a copy, so a chain is a template: `const booking = handler('book').input(Booking).output(Appointment)`
