@@ -52,7 +52,7 @@ function.
 | `.input(schema)` | What it takes, enforced. Without: nothing (or `{}`) |
 | `.output(schema)` | What it answers, enforced. Without: nothing, and a returned value is `INVALID_OUTPUT` |
 | `.file()` | Its answer is a file: `do` returns `{ stream \| buffer, name, type, size? }`; HTTP streams it with `Content-Disposition` |
-| `.stream(type)` | Its answer is a stream: `do` returns a `Readable` or an async iterable, sent as it comes with that `Content-Type` (`text/event-stream`). Over HTTP only: no GraphQL field, no default MCP tool, `OPERATION_UNSUPPORTED` in a call of another kind |
+| `.stream(type)` | Its answer may be a stream: what `do` returns as a `Readable` or an async iterable is sent as it comes with that `Content-Type` (`text/event-stream`), any other answer as usual, checked against `.output(…)`. A stream only over HTTP (`OPERATION_UNSUPPORTED` elsewhere); no GraphQL field, no default MCP tool |
 | `.reads()` · `.changes()` · `.destroys()` | What it does (below). A handler that says none: a warning at startup, an error under `triggering.strict` |
 | `.idempotent()` | Running it twice is running it once: a change that may be retried |
 | `.errors({ CODE: status })` | The codes it fails with: what `fail` takes, OpenAPI's responses, the MCP tool's description |
