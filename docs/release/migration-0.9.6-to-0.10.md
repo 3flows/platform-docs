@@ -171,6 +171,7 @@ handler('cancelAppointment')
 | `handler.options` | `handler.effect`, `handler.idempotent`, `handler.errors` |
 | `handlers = () => [ … ]` | `handlers() { return [ … ]; }` (the property still works) |
 | `trigger.setReadable(stream, meta)` in a handler | `.file()`, returning `{ stream \| buffer, name, type, size? }` |
+| `trigger.setReadable(events, { mimeType: 'text/event-stream' })`, a stream that isn't a file | `.stream('text/event-stream')`, returning the stream (a `Readable` or an async iterable) |
 
 **Watch out:**
 
