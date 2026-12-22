@@ -8,8 +8,8 @@ title: platform-codemod
 (a development dependency of almost every project; without it, it says so).
 
 ```sh
-yarn dlx -p @3flows/platform@0.10.0-next.1 platform-codemod 0.10 [paths…] [--dry]
-# npm: npx -p @3flows/platform@0.10.0-next.1 platform-codemod 0.10 [paths…] [--dry]
+yarn dlx -p @3flows/platform@0.10.0-next.2 platform-codemod 0.10 [paths…] [--dry]
+# npm: npx -p @3flows/platform@0.10.0-next.2 platform-codemod 0.10 [paths…] [--dry]
 ```
 
 Run it **on a clean working tree, with the version you come from still installed**: the type checker reads that
