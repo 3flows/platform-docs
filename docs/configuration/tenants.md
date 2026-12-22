@@ -91,7 +91,8 @@ filters:
 | **The container** | the database `app1` (P0/P1) or `app1_4711` (P2/P3). A database the code names (`db('crm')`) prefixes its collections there: `crm.notes`. A collection's name has no dot |
 | **Every document** | carries `tenantId` (the `field`), on every level; a document naming another tenant is `TENANT_MISMATCH` |
 | **Every read** | `find`, `by(id).get`, `count`, streams, `aggregate`: the tenant's documents only |
-| **Every write** | `set`, `update`, `delete`: the tenant's documents only. An id another tenant's document has, in a shared collection, is neither taken over nor doubled: the write answers `false` |
+| **Every write** | `set`, `update`, `delete`: the tenant's documents only |
+| **`_id`s** | each tenant's are its own: the same `_id` in two tenants is two documents. The store keeps `t1/e-1` (on every level: a record is the same on P1 and P2), the code reads and queries `e-1`; `$lookup` on `_id` joins as stored. What cannot be written for a tenant's `_id`s (`$regex` or `$expr` on `_id`, `$graphLookup` through it) is `OPERATION_UNSUPPORTED`. `system()` sees the stored ones |
 | **`delete()`** | of a collection or a database: the tenant's documents, never the container |
 | **`aggregate`** | `$lookup`, `$unionWith`, `$graphLookup` (in `$facet` too) reach the tenant's documents only; `$out` and `$merge` are refused (`OPERATION_UNSUPPORTED`) |
 | **`watch()`** (MongoDB) | the tenant's changes, deletions by their pre-images: Platform enables `changeStreamPreAndPostImages` on the collection (MongoDB 6+, a replica set), or refuses |
@@ -155,7 +156,7 @@ Every row is a tenant's, by a column of the field's name (`tenantId`; the tables
 |---|---|
 | **The container** | the schema (Postgres) or database (MariaDB) `app1` (P0/P1) or `app1_4711` (P2/P3), made where it is first used; memory alike. SQLite keeps its file: P0, P1 and P3, not P2 (`OPERATION_UNSUPPORTED`), no `ATTACH`. An app has one schema: another one the code names is `INVALID_ARGUMENT` |
 | **Every statement** | of the builder: `select`, `insert`, `update`, `delete`, `by(id)`; the tenant's rows only, every table of a join by its own column (a join's condition, so that a left join stays left). A row naming another tenant is `TENANT_MISMATCH` |
-| **An upsert** | (`by(id).set`, `onConflict().doUpdate()`) onto the key of another tenant's row leaves it, and counts no row |
+| **Keys** | a table's key has the tenant's column: `PRIMARY KEY ("tenantId", id)`; then each tenant's keys are its own. An upsert's conflict target gets the column (`ON CONFLICT ("tenantId", id)`). With a key without it, an upsert onto another tenant's row leaves it and counts no row |
 | **Raw SQL** | runs in the container's schema; in a tenant's call only with `$tenant` (the tenant's ID): `SELECT * FROM orders WHERE "tenantId" = $tenant`, else `TENANT_RAW_UNSCOPED`. Work of `system()` for a tenant (`asTenant()`, a migration) may leave it out |
 | **Postgres** | row-level security on every table of a container with the column (`sqls[].parameters.rowLevelSecurity`, default `true`): a tenant's session sees and writes its rows, `system()` every row, any other none. It binds no superuser: the app's role is an ordinary one, owning its tables |
 | **The container's statements** | `drop()` of the schema or a table, and indexes (with the tenant's column first; on P2/P3 in every tenant's schema), only in `system()` (`TENANT_SYSTEM_REQUIRED`). `truncate()` in a tenant's call deletes its rows |
@@ -172,8 +173,8 @@ Every row is a tenant's, by a column of the field's name (`tenantId`; the tables
 - **Blobs**: every file carries `tenantId` in its metadata. A path leaving its folder (`..`) is `INVALID_ARGUMENT`.
   `delete()` of a container takes the tenant's files, never the bucket. Bucket names take no `_`, hence the hyphen;
   an app's name has none, so `app1-4711` names its app unambiguously.
-- **Vectors**: by id (`ids([...])`) a tenant gets, finds and deletes its documents only; a `put` onto another
-  tenant's id is `TENANT_MISMATCH`; `delete()` of an index takes the tenant's documents. MongoDB's search index needs
+- **Vectors**: by id (`ids([...])`) a tenant gets, finds and deletes its documents only; its ids are its own (stored
+  `t1/doc-1`, read `doc-1`); `delete()` of an index takes the tenant's documents. MongoDB's search index needs
   the filter field: `{ "type": "filter", "path": "metadata.tenantId" }` beside the vector.
 - **Vaults**: a tenant's call reads and writes its secrets, `system()` the app's (`app1/<path>`); the app's own keys,
   read in every call, are a `shared` entry (`app1/shared/<path>`). What the configuration names (`${{ vault:… }}`) is
@@ -218,13 +219,16 @@ A message is its sender's tenant's (concept 4.4, RabbitMQ variant A):
 | **Receiving** | the route runs for the tenant its message names, a tenant of the catalog (TC-2: else the message is rejected, `TENANT_NOT_HERE`); with `origin: message`. A message naming no tenant runs for none, never in its sender's context: tenant data then refuses it |
 | **Dead letters** | of a route are sent in its tenant's context: they carry it on |
 
+docs and sqls on Postgres name their containers alike (`app1`, `app1_4711`): give them **separate databases**, else a
+collection `orders` and a table `orders` are the same table.
+
 Tables are the app's to make, in `system()`: on P2/P3 in every tenant's schema, for example at the start:
 
 ```ts
 await context.system({ reason: 'tables' }, async () => {
     for (const tenant of await context.tenants().all())
         await context.asTenant(tenant.id, () =>
-            sql.raw('CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, "tenantId" TEXT NOT NULL, total INT)')
+            sql.raw('CREATE TABLE IF NOT EXISTS orders (id TEXT, "tenantId" TEXT, total INT, PRIMARY KEY ("tenantId", id))')
         );
 });
 ```
