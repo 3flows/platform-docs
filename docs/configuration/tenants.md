@@ -178,7 +178,9 @@ Every row is a tenant's, by a column of the field's name (`tenantId`; the tables
   the filter field: `{ "type": "filter", "path": "metadata.tenantId" }` beside the vector.
 - **Vaults**: a tenant's call reads and writes its secrets, `system()` the app's (`app1/<path>`); the app's own keys,
   read in every call, are a `shared` entry (`app1/shared/<path>`). What the configuration names (`${{ vault:… }}`) is
-  the runtime's: outside the scope.
+  the runtime's: outside the scope. So is a vault the application makes itself (`new AzureKeyVault()`, initialized by
+  its code, not an entry of `vaults`): its own client, with its own address and credentials, its paths as it names
+  them.
 - Without `tenants`, every section is as it was.
 
 ## What runs over time
