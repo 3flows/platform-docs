@@ -139,4 +139,4 @@ mutation {
 
 **Two Adas, one phone number.** The second one has no appointments, and the next booking might attach to either. The rule *"one customer per phone number"* lives in `findOrCreateCustomer`, inside one handler. The generated mutation has never heard of it.
 
-[Sample: step 10](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/10-graphql) · Next: [Natural keys](./natural-keys.md)
+[Sample: step 10](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/10-graphql) · Next: [Natural keys](./natural-keys.md)

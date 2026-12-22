@@ -332,4 +332,4 @@ Two questions for the review: *who may call `reviewReferrals`?* It decides wheth
 
 Look at what reception actually has to do: read a run ID from a text message, and send a JSON request with it and their name. Nobody at a front desk does that. And `"by": "Grace"` is whatever the caller types; anybody who can reach `/reception/reviewReferrals` can approve a batch as Grace. Reception works in Slack all day. That's where the question should go, and where the answer should come from.
 
-[Sample: step 19](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/19-flows) · Next: [Part 4: Reception works in Slack](./slack.md)
+[Sample: step 19](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/19-flows) · Next: [Part 4: Reception works in Slack](./slack.md)

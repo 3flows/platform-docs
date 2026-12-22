@@ -115,4 +115,4 @@ Other `https` options include `basepath`, CORS (`useCors`, `corsConfiguration`),
 
 > No code changes. The health endpoint moved to `/healthz`, and metrics are no longer exposed on the public port.
 
-[Sample: step 21](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/21-operations) · Next: [Look inside](./admin-api.md)
+[Sample: step 21](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/21-operations) · Next: [Look inside](./admin-api.md)

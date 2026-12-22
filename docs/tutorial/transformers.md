@@ -230,4 +230,4 @@ Transformers are ordinary Node.js `Transform` streams. They work with files, HTT
 
 The mapping is the part to review closely. Everything else is plumbing.
 
-[Sample: step 14](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/14-transformers) · Next: [Pipelines](./pipelines.md)
+[Sample: step 14](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/14-transformers) · Next: [Pipelines](./pipelines.md)

@@ -150,4 +150,4 @@ The handler contracts from [chapter 1](./book-an-appointment.md) show up here as
 
 Check that it's protected or internal before it goes to production.
 
-[Sample: step 22](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/22-admin) · Next: [Keep secrets in a vault](./vaults.md)
+[Sample: step 22](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/22-admin) · Next: [Keep secrets in a vault](./vaults.md)

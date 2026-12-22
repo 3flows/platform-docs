@@ -103,4 +103,4 @@ A connection string with a password in it is a secret. For now it comes from an 
 
 There's no database driver, no connection handling and no credentials in application code. The implementation behind `docs` is the one that has already been hardened in production.
 
-[Sample: step 02](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/02-store-appointments) · Next: [Confirm by SMS](./confirm-by-sms.md)
+[Sample: step 02](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/02-store-appointments) · Next: [Confirm by SMS](./confirm-by-sms.md)

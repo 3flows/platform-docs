@@ -150,4 +150,4 @@ The key is compared as data. `+1 555 000 0001` and `+15550000001` are different 
 
 The review question is about the model, not the code: *is the phone number really what identifies a customer?* If two customers can share a phone, the key is wrong.
 
-[Sample: step 11](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/11-natural-keys) · Next: [Ontology](./ontology.md)
+[Sample: step 11](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/11-natural-keys) · Next: [Ontology](./ontology.md)

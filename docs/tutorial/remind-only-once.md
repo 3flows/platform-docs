@@ -99,4 +99,4 @@ With `kv` on Redis, a deployment or a second instance changes nothing: the marke
 
 > A reminder is sent only if `reminded/<appointmentId>` doesn't exist yet. After sending, the marker is set.
 
-[Sample: step 05](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/05-remember-reminders) · Next: [Don't block booking](./dont-block-booking.md)
+[Sample: step 05](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/05-remember-reminders) · Next: [Don't block booking](./dont-block-booking.md)

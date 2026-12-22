@@ -249,4 +249,4 @@ runtime:
 A reload restarts the configured services. With `memory` providers, their data is gone afterwards.
 :::
 
-[Sample: step 23](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/23-vaults) · Next: [Part 6: Separate processes](./separate-processes.md)
+[Sample: step 23](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/23-vaults) · Next: [Part 6: Separate processes](./separate-processes.md)
