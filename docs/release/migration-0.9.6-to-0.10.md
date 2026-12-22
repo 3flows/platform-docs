@@ -10,6 +10,27 @@ error or a validation error that names the new form, never a silent change. [`np
 
 0.10 is in preview (`next`); this guide grows with each phase.
 
+## Tenants
+
+Every runtime has tenants: `tenants` is required (`CONFIGURATION_TENANTS_MISSING`). Every record is a tenant's, on
+every level ([tenants](../configuration/tenants.md)).
+
+1. **`npx platform-codemod 0.10`** adds a catalog of one tenant to each configuration (memory, a generated UUIDv7, P1).
+   A runtime of one tenant works as before: every call is that tenant's, its containers and raw SQL its own.
+2. **`npx platform-tenant migrate --config platform.yml --tenant <id> --dry-run`**, then without `--dry-run`: the data
+   of before moves into the tenant's layout ([what, how](../reference/cli.md#platform-tenant-migrate)). Stop the
+   application first; drain nothing by hand: the tool drains the queues.
+3. **By hand**:
+   - **SQL tables made after the migration** need the tenant's column, and keys with it: `PRIMARY KEY ("tenantId", id)`.
+   - **The app's own secrets** (API keys) go into a vault entry with `shared: true` (`<app>/shared/<path>`); a plain
+     entry's secrets are the tenant's. What the configuration references (`${{ vault:… }}`) stays where it is.
+   - **docs and sqls on Postgres**: separate databases (both name their containers `app1`, `app1_4711`).
+   - **MongoDB journals**: an admin drops the index `journal_sequence` (the journal's user may not); Platform makes
+     `journal_tenant_sequence`.
+   - **MongoDB vector search**: the search index of each new collection, with `{ "type": "filter", "path":
+     "metadata.tenantId" }`.
+   - **App names** (`tenants.app`) have no hyphen.
+
 ## One word per operation
 
 `delete()` deletes what the chain points to, with the selection first. `add()`/`remove()` change membership.

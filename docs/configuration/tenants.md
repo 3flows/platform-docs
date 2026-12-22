@@ -233,6 +233,11 @@ await context.system({ reason: 'tables' }, async () => {
 });
 ```
 
+## Data of before 0.10
+
+`npx platform-tenant migrate` moves an application's data into a tenant's layout, section by section
+([the command](../reference/cli.md#platform-tenant-migrate)); `--dry-run` first.
+
 ## The control plane
 
 With `type: http`, a control plane keeps the catalog:

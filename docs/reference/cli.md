@@ -57,6 +57,36 @@ npx platform-tenant list   --config platform.yml
 It prints a line per tenant (ID, name, status, epoch, organization); a refused create says why, with its code
 (`TENANT_EXISTS`), and exits 1.
 
+### `platform-tenant migrate`
+
+Moves an application's data of before 0.10 (the layout without tenants) into the layout of one tenant:
+
+```sh
+npx platform-tenant migrate --config platform.yml --tenant 4711 --dry-run
+npx platform-tenant migrate --config platform.yml --tenant 4711 [--remove-source] [--only docs,sqls] \
+    [--docs-databases master,crm] [--kv-namespaces DEFAULT,cache] [--blob-containers invoices] \
+    [--vector-indexes DEFAULT] [--secrets payments/key] [--queues jobs] [--journal-producer LedgerService]
+npx platform-tenant discover --config platform.yml
+```
+
+It runs a runtime of the data sections only (no HTTP, no timers, no listeners), and moves what the application
+names, never what it finds (on P0 several apps share an instance):
+
+| Section | What | How |
+|---|---|---|
+| docs | the default database, those of `entities` and `flows`, `--docs-databases` | every document written again through the tenant's scope (`tenantId`, its `_id` the tenant's) |
+| sqls | the configured schema | its tables **moved** into the container: `tenantId` added and filled, primary, unique and foreign keys with it first (SQLite makes each table again) |
+| kvs | `DEFAULT`, `--kv-namespaces` | every pair of every bracket, to `<app>:<tenant>:<namespace>`; a pair's time to live starts again |
+| blobs | the default container, `--blob-containers` | every file, with `tenantId` |
+| vectors | `DEFAULT`, `--vector-indexes` | every document, its embedding as it was (MongoDB: the new collection's search index is the operator's) |
+| vaults | `--secrets` | to `<app>/<tenant>/<path>`; one the configuration names stays at its source too |
+| journals | every journal | its chain of before stays (append-only, it verifies); its entries go into the tenant's chain as `platform.journal.migrated` (their canonical text, sequence and leaf), then its checkpoints; signed by `--journal-producer` or the first service with a journal key |
+| mqs | `--queues`, the connectors' event queues, the routes' dead letters | drained into `<app>.<queue>`, each message with the tenant |
+
+A `shared` entry's data goes into `<app>_shared` instead. `--dry-run` says what it would move; `--remove-source` deletes
+the source once copied (SQL tables are moved anyway, queues drained). `discover` lists the databases, collections
+and tables of the configuration's stores, to name them.
+
 ## `platform-journal`
 
 Checks a [journal](../configuration/journals.md) offline, without the runtime that wrote it, as an auditor does.
