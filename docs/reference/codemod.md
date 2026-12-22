@@ -8,11 +8,15 @@ title: platform-codemod
 (a development dependency of almost every project; without it, it says so).
 
 ```sh
-npx platform-codemod 0.10 [paths…] [--dry]
+yarn dlx -p @3flows/platform@0.10.0-next.1 platform-codemod 0.10 [paths…] [--dry]
+# npm: npx -p @3flows/platform@0.10.0-next.1 platform-codemod 0.10 [paths…] [--dry]
 ```
 
 Run it **on a clean working tree, with the version you come from still installed**: the type checker reads that
 version's declarations, so a rename touches only what is Platform's (`drop()` of a collection, not any `drop()`).
+That is why it runs from the package of 0.10 (`dlx`, `npx -p`) and not from the project's: the project still has
+0.9. It uses the project's `typescript`. Once 0.10 is installed, `npx platform-codemod 0.10` runs it again, for what
+was added since (a second run notes nothing twice).
 Then upgrade, format, build and test. `--dry` prints what it would change. Without paths it takes the current
 directory (without `node_modules`, `dist`, `.git`), and the `tsconfig.json` there.
 
