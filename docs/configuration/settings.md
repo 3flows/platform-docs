@@ -22,6 +22,27 @@ settings:
 | `collection`        | `platform_settings` | Its collection                                                                                                                                                                            |
 | `cache`             | `30s`               | How old a tenant's settings may be at most. A save invalidates at once in its instance; other instances learn through `watch()` where the store can (MongoDB, P0/P1), else within `cache` |
 
+## A value of the configuration as a setting
+
+Where a section is read once at start (a document's look, an invoice's layout, a channel's senders), a value may name
+a tenant's setting: `{ $setting: path }`, as `{ $vault: … }` names a secret. The configuration keeps it as it is; its
+consumer reads it per call, for the call's tenant:
+
+```yaml
+documents:
+  look:
+    name: { $setting: documents.name }
+    colour: { $setting: documents.colour }
+```
+
+```ts
+const look = await settingValues(configuration.look); // { name: 'Acme GmbH', colour: '#0a6' }
+```
+
+`settingValues(value)` resolves every reference, however deep (in objects and lists); a setting that is not there is
+`undefined`. A value without a reference is as it is and needs no tenant; with one, the runtime needs a settings
+section and the call a tenant (`TENANT_REQUIRED`). `isSettingReference(value)` says whether a value is one.
+
 ## Read from another service
 
 A runtime that keeps no settings of its own (a skill group beside the agent that keeps them) reads its tenants' from
