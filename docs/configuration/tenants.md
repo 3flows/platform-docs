@@ -24,6 +24,7 @@ tenants:
 | `app` | | The app's name in physical names (`app1`, `app1_4711`): lowercase letters and digits, a letter first, at most 26 characters (no hyphen: `app1-4711` names a bucket) |
 | `cell` | | The cell this runtime is part of, in front of every physical name (`early_app1`): lowercase letters and digits, at most 12, with `app` at most 25 characters (below) |
 | `claim` | | Where a request's tenant is in its verified token (`org_id`). No default: a guessed claim could mix tenants up |
+| `issuers` | | `bound`: a token counts for a tenant only if its issuer is the tenant's ([below](#identity-providers-per-tenant)) |
 | `organizationClaim` | | Where the token names the tenant's organization, when it names no tenant |
 | `header` | `x-tenant` | The header a request chooses its tenant by, among those its token allows |
 | `field` | `tenantId` | The field every record carries, in documents, rows, metadata, headers: letters, digits, `_` (Azure refuses `-` in metadata names) |
@@ -51,6 +52,44 @@ on; `readOnly` refuses changes (`TENANT_READ_ONLY`); `deleting` refuses everythi
 
 A call to another service takes the tenant along: in the process by its context, between runtimes in the workload
 token Platform issues (under `claim`). Every log line written for a tenant names it (`tenant 4711`).
+
+## Identity providers per tenant
+
+Several tenants may log in at one identity provider (one realm, an organization each), and a tenant may bring its own.
+`issuers: bound` binds every tenant to the issuers its tokens may come from, so that one tenant's identity provider
+never names another:
+
+```yaml
+tenants:
+  type: http
+  level: P1
+  app: app1
+  claim: organization
+  issuers: bound
+idps:
+  - name: users
+    provider: openid
+    parameters: { issuers: catalog } # every issuer the catalog names
+```
+
+with the catalog's tenants bound (`issuers`):
+
+```json
+[
+  { "id": "acme", "name": "Acme", "issuers": ["https://auth.example/realms/robbyy"] },
+  { "id": "bolt", "name": "Bolt", "issuers": ["https://login.bolt.example"] }
+]
+```
+
+| The token | The answer |
+|---|---|
+| of `auth.example/realms/robbyy`, naming `acme` | `acme` |
+| of `auth.example/realms/robbyy`, naming `bolt` | `TENANT_MISMATCH` (403): its issuer is not one `bolt` is bound to |
+| naming a tenant bound to no issuer | `TENANT_ISSUER_UNBOUND` (403) |
+| of an issuer no tenant is bound to | refused (401) |
+
+A tenant created or changed in the catalog with an issuer of its own is accepted without a restart. Platform's own
+workload tokens (a call between services) and a runtime of one tenant are not bound.
 
 ## Across tenants
 
@@ -276,7 +315,7 @@ await context.system({ reason: 'tables' }, async () => {
 With `type: http`, a control plane keeps the catalog:
 
 ```text
-GET  <url>?app=<app>[&cell=<cell>]   → 200 [{ id, name, organization?, status, epoch, externalIds?, entitlements? }]
+GET  <url>?app=<app>[&cell=<cell>]   → 200 [{ id, name, organization?, status, epoch, externalIds?, entitlements?, issuers? }]
 GET  <url>/<id>        → 200 { … } | 404
 POST <url>             → 201 { … }    (an ID given, or one the control plane makes)
 ```

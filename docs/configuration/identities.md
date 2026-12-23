@@ -83,6 +83,13 @@ idps:
 
 Other `idps` providers (`openid`, `entra`, `keycloak`, `auth0`, `okta`, …) verify user tokens the same way.
 
+### `idps[]` with `provider: openid`
+
+| Parameter | Description |
+|---|---|
+| `configurationUrl` | The provider's OpenID configuration (`https://auth.example/realms/app/.well-known/openid-configuration`): its issuer and keys |
+| `issuers: catalog` | Instead: every issuer the [tenant catalog](./tenants.md#identity-providers-per-tenant) names, each discovered at `<issuer>/.well-known/openid-configuration` when its first token comes (HTTPS; loopback aside), its keys cached. An issuer no tenant is bound to is refused |
+
 ### `https[].services[].auths[]`
 
 | Field | Description |
