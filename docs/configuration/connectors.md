@@ -45,8 +45,42 @@ modules:
 | `events.retry.attempts` | `1` | Attempts per route when it throws |
 | `events.retry.backoffMs` | `0` | Wait between attempts |
 | `events.dlq.queue` | | Queue for events that failed every attempt. Without it, the error is thrown to the queue |
+| `tenants` | | Where the runtime has [tenants](./tenants.md): what each tenant's are (below) |
 
 Services with `route.connector(...)` routes need an `mqs[].use` entry, because events are delivered through `mqs`.
+
+## Per tenant
+
+In a runtime of many tenants, each tenant has its own account: its mailbox, its Slack workspace. `tenants` says
+where its parameters come from, and whether the connector is on for it:
+
+```yaml
+connectors:
+  - name: assistantMail
+    type: gmail
+    parameters: { pollIntervalMs: 30000 }
+    tenants:
+      secret: connectors/gmail # its credentials: app1/<tenant>/connectors/gmail in the vault
+      settings: { address: mail.address } # a parameter from its settings
+      when: mail.enabled # on only where this setting holds
+```
+
+| Field | Description |
+|---|---|
+| `secret` | The tenant's secret in the vault (`app1/<tenant>/<secret>`), read before its calls, kept for 5 minutes. A tenant without it is refused (`NOT_CONFIGURED`), never served with the app's |
+| `vault` | The vault, `DEFAULT` |
+| `settings` | A parameter → the path of a [setting](./settings.md), read before each of its calls |
+| `when` | A boolean setting: the connector is on for the tenant only where it holds; elsewhere its calls are `SETTINGS_DISABLED` |
+
+A tenant's parameters are `parameters`, then its settings, then its secret, each over the one before.
+
+**What runs without a call** (polling a mailbox, renewing a watch) runs once for every tenant where the connector is
+on, each with its parameters: `this.forEachTenant(work)` in a connector. A tenant whose secret isn't there yet is
+skipped; one that fails stops none of the others.
+
+**Tenants that come and go:** a connector hears of the catalog's changes (`onTenant(tenant, 'added' | 'changed' |
+'removed')`, a method it may override), to start or stop what it keeps for a tenant; what it read for it is read
+again or forgotten.
 
 ## Dead-letter messages
 

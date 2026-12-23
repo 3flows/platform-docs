@@ -238,7 +238,7 @@ tenants:
 | **Connector events** | an event's `account` (a Slack workspace) is looked up under its `provider`: the event is sent, its idempotency kept, its route run for that tenant. An account no tenant has is `TENANT_NOT_HERE` (421): not delivered |
 | **SMS, email, webhooks** | the address a message arrives at (`sms`, `email`, `webhook`) names the tenant. HTTP intake (Twilio, webhooks) answers `TENANT_NOT_HERE`; mail pollers log and skip what arrives for none |
 | **Checked on input** | in a call that has a tenant already, an ID of another tenant is `TENANT_MISMATCH` |
-| **Credentials per tenant** | `connectors[].tenants: { secret: connectors/slack }`: in a tenant's call, the tenant's secret (`app1/<tenant>/connectors/slack` in the vault) is merged over `parameters`, loaded before each handler, kept for 5 minutes. A tenant without it is refused (`NOT_CONFIGURED`), never served with the app's |
+| **Credentials per tenant** | `connectors[].tenants: { secret: connectors/slack }`: in a tenant's call, the tenant's secret (`app1/<tenant>/connectors/slack` in the vault) is merged over `parameters`, loaded before each handler, kept for 5 minutes. A tenant without it is refused (`NOT_CONFIGURED`), never served with the app's. Parameters from its settings and on or off per tenant: [connectors, per tenant](./connectors.md#per-tenant) |
 | **Policies** | every decision's input has `tenant` (`{ id, organization }`), and `context.tenant` (for Cedar) |
 
 ## Tenant data: mqs
@@ -283,7 +283,8 @@ POST <url>             → 201 { … }    (an ID given, or one the control plane
 
 `status` is `active`, `moving` (a move: writes are held), `readOnly` or `deleting`; `epoch` changes with every move.
 The runtime reads the catalog when it starts and every `refresh`, and keeps it: when the control plane can't be
-reached, it answers from what it read last.
+reached, it answers from what it read last. What a read finds changed (a tenant added, changed, removed) is told to
+whoever listens (`catalog.onChange(listener)`; connectors hear it as `onTenant`).
 
 ## On the command line
 
