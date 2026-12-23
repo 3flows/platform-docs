@@ -177,7 +177,8 @@ const sidebars = {
         'configuration/timers',
         'configuration/registries-discovery',
         'configuration/coordinators',
-        'configuration/idempotencies'
+        'configuration/idempotencies',
+        'configuration/log'
       ]
     }
   ]
