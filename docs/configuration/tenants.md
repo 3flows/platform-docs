@@ -279,6 +279,7 @@ tenants:
 | **SMS, email, webhooks** | the address a message arrives at (`sms`, `email`, `webhook`) names the tenant. HTTP intake (Twilio, webhooks) answers `TENANT_NOT_HERE`; mail pollers log and skip what arrives for none |
 | **Checked on input** | in a call that has a tenant already, an ID of another tenant is `TENANT_MISMATCH` |
 | **Credentials per tenant** | `connectors[].tenants: { secret: connectors/slack }`: in a tenant's call, the tenant's secret (`app1/<tenant>/connectors/slack` in the vault) is merged over `parameters`, loaded before each handler, kept for 5 minutes. A tenant without it is refused (`NOT_CONFIGURED`), never served with the app's. Parameters from its settings and on or off per tenant: [connectors, per tenant](./connectors.md#per-tenant) |
+| **Drives and wikis per tenant** | `drives[].tenants`, `wikis[].tenants`: every tenant its own drive or wiki (its account, its folders, its spaces), an instance of the entry's `type` with the entry's `parameters`, its settings (`settings: { spaces.0.path: documents.folder }`), its secret (`secret`, merged at `secretAt`: `auth`), on where `when` holds (`SETTINGS_DISABLED` elsewhere). Made before the tenant's call runs, kept 5 minutes; a tenant not connected yet (no secret) is `NOT_CONFIGURED` |
 | **Policies** | every decision's input has `tenant` (`{ id, organization }`), and `context.tenant` (for Cedar) |
 
 ## Tenant data: mqs
