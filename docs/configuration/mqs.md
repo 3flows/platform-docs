@@ -22,7 +22,7 @@ mqs:
 | Field | Required | Description |
 |---|---:|---|
 | `name` | no | Provider name. Defaults to `DEFAULT` in common configurations |
-| `type` | no | `memory`, `rabbitmq` or `azure` (Service Bus). Defaults to `memory` |
+| `type` | no | `memory`, `rabbitmq` or `azure` (Service Bus). Defaults to `memory`. On a namespace of the Basic tier, queues Platform makes have no duplicate detection (Basic has none); topics need Standard |
 | `use` | no | Services whose MQ routes should be attached |
 | `parameters` | no | Provider-specific parameters |
 | `routes` | no | What happens when a route throws, per queue or topic name. See [Retry and dead letters](#retry-and-dead-letters) |

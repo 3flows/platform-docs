@@ -236,7 +236,7 @@ Every row is a tenant's, by a column of the field's name (`tenantId`; the tables
 |---|---|---|
 | **blobs** | the bucket (Azure: container) `app1`, a tenant's files below `<tenant>/`; the container the code names a folder below that (`app1/4711/invoices/…`) | the bucket `app1-<tenant>`, made where it is first used (`app1-4711/invoices/…`) |
 | **vectors** | the index `app1.<index>`, a tenant's documents only: stamped `metadata.tenantId`, filtered before they are ranked | the index `app1_<tenant>.<index>`, filtered too |
-| **vaults** | `app1/<tenant>/<path>` (Azure Key Vault `app1--<tenant>--<name>`) | the same |
+| **vaults** | `app1/<tenant>/<path>` (Azure Key Vault `app1--<tenant>--<name>`, a path's own `/` as `--` too: `connectors/slack` is `app1--4711--connectors--slack`) | the same |
 
 - **Blobs**: every file carries `tenantId` in its metadata. A path leaving its folder (`..`) is `INVALID_ARGUMENT`.
   `delete()` of a container takes the tenant's files, never the bucket. Bucket names take no `_`, hence the hyphen;
