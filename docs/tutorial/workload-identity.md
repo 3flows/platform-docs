@@ -205,4 +205,4 @@ curl -X POST localhost:3100/.registry/list
 
 The review questions: *who else has the signing key?* With `signed-jwt`, the key is shared: anything that can read it can sign as any workload. Keep it in the vault, readable only by these two processes, and rotate it with a [reload](./vaults.md). And *what isn't covered yet?* The registry itself, the Slack server and the public API on port 3000 don't use workload identity; the first two belong on an internal network, the third needs user authentication (`auth` on `https`).
 
-[Sample: step 26](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/26-workload-identity) · Next: [What's next](./whats-next.md)
+[Sample: step 26](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/26-workload-identity) · Next: [What's next](./whats-next.md)

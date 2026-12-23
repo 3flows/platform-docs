@@ -338,4 +338,4 @@ The `$vault` references come in [chapter 23](./vaults.md). In Slack's app config
 
 The review questions: *who is in that channel?* Everybody in it can approve a batch now. *Who reads `failed_events`?* And `askForReview` is a handler of `ReceptionService`, which is exposed at `/reception`: anybody who can reach it can make the app post to the reception channel. Exposure is configuration; [chapter 26](./workload-identity.md) shows how to require callers to identify themselves.
 
-[Sample: step 20](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/20-slack) · Next: [Part 5: Operate it](./operate-it.md)
+[Sample: step 20](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/20-slack) · Next: [Part 5: Operate it](./operate-it.md)

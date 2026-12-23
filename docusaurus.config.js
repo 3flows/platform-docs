@@ -33,10 +33,11 @@ const config = {
           routeBasePath: 'docs',
           editUrl: 'https://github.com/3flows/platform-docs/tree/main/',
           // The released version is the default (/docs/…); the preview of the next one is /docs/next/….
-          lastVersion: '0.9.6',
+          lastVersion: '0.10',
           versions: {
             current: { label: 'next (preview)', path: 'next', banner: 'unreleased' },
-            '0.9.6': { label: '0.9.6', path: '' },
+            '0.10': { label: '0.10', path: '' },
+            '0.9.6': { label: '0.9.6', path: '0.9.6' },
             '0.9': { label: '0.9', path: '0.9' }
           }
         },

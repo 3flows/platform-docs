@@ -112,4 +112,4 @@ Now Mary changes her last name in the practice software, and the sync runs again
 
 Worth checking: *is `mobile` in the partner's database in the same format as ours?* If not, normalize it in the mapping, as for the old system.
 
-[Sample: step 16](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/16-sql-sync) · Next: [Dead letters](./dead-letters.md)
+[Sample: step 16](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/16-sql-sync) · Next: [Dead letters](./dead-letters.md)

@@ -160,4 +160,4 @@ A dead letter contains everything needed to reprocess it: the input exactly as t
 
 The review question: *who looks at the dead letters, and how often?* A dead-letter collection that nobody reads is just a slower way of skipping.
 
-[Sample: step 17](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/17-dead-letters) · Next: [Medallion layers and lineage](./medallion-and-lineage.md)
+[Sample: step 17](https://github.com/3flows/platform-samples/tree/0.9/appointment-reminders/steps/17-dead-letters) · Next: [Medallion layers and lineage](./medallion-and-lineage.md)

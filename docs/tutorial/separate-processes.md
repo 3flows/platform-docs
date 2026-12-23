@@ -190,4 +190,4 @@ This is the smallest possible review for a significant architectural change.
 
 There's a second catch, which [chapter 26](./workload-identity.md) deals with: port 3001 now answers anybody.
 
-[Sample: step 24](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/24-separate-processes) · Next: [Discovery](./discovery.md)
+[Sample: step 24](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/24-separate-processes) · Next: [Discovery](./discovery.md)

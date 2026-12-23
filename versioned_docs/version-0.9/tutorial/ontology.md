@@ -202,4 +202,4 @@ Since 0.9.1, GraphQL picks up the descriptions too: `__type` says what a custome
 
 Review the descriptions like code: *is "one customer per mobile number" really true?* If a description is wrong, people and agents will act on it.
 
-[Sample: step 12](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/12-ontology) · Next: [An assistant through MCP](./mcp.md)
+[Sample: step 12](https://github.com/3flows/platform-samples/tree/0.9/appointment-reminders/steps/12-ontology) · Next: [An assistant through MCP](./mcp.md)

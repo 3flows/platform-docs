@@ -25,7 +25,7 @@ export NPM_REPOSITORY_GH_TOKEN=<your token>   # e.g. in your shell profile
 The samples repository has an empty project, ready to copy:
 
 ```sh
-git clone https://github.com/3flows/platform-samples.git
+git clone --branch 0.9 https://github.com/3flows/platform-samples.git
 cp -r platform-samples/starter appointment-reminders
 cd appointment-reminders
 ```

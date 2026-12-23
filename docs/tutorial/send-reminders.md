@@ -137,4 +137,4 @@ At startup you'll see a warning that the timer runs locally in every platform in
 
 Call `sendDueReminders` again, or wait for the next tick. **Ada gets the same reminder again.** And again, every minute, until her appointment. The timer has no memory.
 
-[Sample: step 04](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/04-reminder-timer) · Next: [Remind only once](./remind-only-once.md)
+[Sample: step 04](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/04-reminder-timer) · Next: [Remind only once](./remind-only-once.md)

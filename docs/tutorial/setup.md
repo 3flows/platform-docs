@@ -25,7 +25,7 @@ export NPM_REPOSITORY_GH_TOKEN=<your token>   # e.g. in your shell profile
 The samples repository has an empty project, ready to copy:
 
 ```sh
-git clone --branch next https://github.com/3flows/platform-samples.git
+git clone https://github.com/3flows/platform-samples.git
 cp -r platform-samples/starter appointment-reminders
 cd appointment-reminders
 ```
@@ -50,7 +50,7 @@ It contains five files and a `yarn.lock`. Here's what they do, so you could also
     "test": "yarn build && node --test dist/*.test.js"
   },
   "dependencies": {
-    "@3flows/platform": "^0.9.6"
+    "@3flows/platform": "^0.10.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
@@ -61,7 +61,7 @@ It contains five files and a `yarn.lock`. Here's what they do, so you could also
 
 - `"type": "module"` is required. The platform is an ES module package.
 - `packageManager` makes Corepack use the same Yarn version for everyone.
-- `^0.9.6` is the released 0.9 line from 0.9.6 on, which has everything this tutorial uses. `yarn.lock` pins the exact version, so everyone on the project gets the same build. `yarn up @3flows/platform` moves to the newest 0.9 release. Preview builds of the next version are published under the `next` tag.
+- `^0.10.0` is the released 0.10 line, which has everything this tutorial uses. `yarn.lock` pins the exact version, so everyone on the project gets the same build. `yarn up @3flows/platform` moves to the newest 0.10 release. Preview builds of the next version are published under the `next` tag.
 - `name` and `version` are what the platform reports in `/ping`, OpenAPI and GraphQL. More on that in [chapter 21](./operate-it.md).
 
 ### `.yarnrc.yml`

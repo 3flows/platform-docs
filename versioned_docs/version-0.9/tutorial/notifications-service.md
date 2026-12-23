@@ -140,4 +140,4 @@ Ada is confirmed as before. The call goes through `appointmentBooked`'s contract
 
 Each service is small enough to review on its own.
 
-[Sample: step 07](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/07-notifications-service) · Next: [Part 2: Entities](./entities.md)
+[Sample: step 07](https://github.com/3flows/platform-samples/tree/0.9/appointment-reminders/steps/07-notifications-service) · Next: [Part 2: Entities](./entities.md)

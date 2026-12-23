@@ -152,4 +152,4 @@ Two questions for the review: *how long should bronze keep raw data?* It contain
 
 Every record in this part went live the moment it arrived. A row in gold is an appointment, and an appointment gets a reminder. The next source isn't one we should trust that much.
 
-[Sample: step 18](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/18-medallion-lineage) · Next: [Flows](./flows.md)
+[Sample: step 18](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/18-medallion-lineage) · Next: [Flows](./flows.md)

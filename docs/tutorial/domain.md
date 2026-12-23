@@ -128,4 +128,4 @@ The next chapters build on exactly this description: GraphQL is generated from i
 
 This is the page a reviewer reads first.
 
-[Sample: step 09](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/09-domain) · Next: [GraphQL](./graphql.md)
+[Sample: step 09](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/09-domain) · Next: [GraphQL](./graphql.md)

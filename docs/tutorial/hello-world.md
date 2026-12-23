@@ -94,4 +94,4 @@ Every handler is also available through JSON-RPC at `POST /.jsonrpc`, and the pl
 
 One class, one handler, one HTTP server. There's nothing else to review.
 
-[Sample: step 00](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/00-hello-world) · Next: [Book an appointment](./book-an-appointment.md)
+[Sample: step 00](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/00-hello-world) · Next: [Book an appointment](./book-an-appointment.md)

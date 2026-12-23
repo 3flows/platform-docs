@@ -193,4 +193,4 @@ The schemas are the review. The handler bodies are two lines each.
 
 Stop the process with Ctrl+C and start it again. `listAppointments` returns `[]`. And if you ran two instances behind a load balancer, each would have its own list.
 
-[Sample: step 01](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/01-book-appointment) · Next: [Store appointments](./store-appointments.md)
+[Sample: step 01](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/01-book-appointment) · Next: [Store appointments](./store-appointments.md)

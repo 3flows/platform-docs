@@ -159,7 +159,7 @@ Tests assert on it, the admin API serves it, and an agent can read it instead of
 
 ## The tour, chapter by chapter
 
-Every chapter of the tutorial has a tested [sample step](https://github.com/3flows/platform-samples/tree/main/appointment-reminders). This is what 0.9 changed for each of them.
+Every chapter of the tutorial has a tested [sample step](https://github.com/3flows/platform-samples/tree/0.9/appointment-reminders). This is what 0.9 changed for each of them.
 
 ### Part 1: Build it
 

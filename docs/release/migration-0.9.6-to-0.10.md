@@ -6,9 +6,9 @@ sidebar_label: Migration 0.9.6 → 0.10
 # Migrating from 0.9.6 to 0.10
 
 0.10 makes Platform's API one language before 1.0. It is breaking on purpose, once: every rename below is a compile
-error or a validation error that names the new form, never a silent change. [`platform-codemod 0.10`](../reference/codemod.md) rewrites most of it, run **before** upgrading (`yarn dlx -p @3flows/platform@0.10.0-next.3 platform-codemod 0.10`, with 0.9 still installed); this page lists everything, for review.
+error or a validation error that names the new form, never a silent change. [`platform-codemod 0.10`](../reference/codemod.md) rewrites most of it, run **before** upgrading (`yarn dlx -p @3flows/platform@0.10.0 platform-codemod 0.10`, with 0.9 still installed); this page lists everything, for review.
 
-0.10 is in preview (`next`, `0.10.0-next.3`). What it brings, in short: [What's new in 0.10](./whats-new-0.10.md).
+What it brings, in short: [What's new in 0.10](./whats-new-0.10.md).
 
 ## Tenants
 

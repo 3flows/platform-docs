@@ -11,7 +11,7 @@ once: every change is a compile error or a validation error that names the new f
 it. Nothing of 0.9 is kept for compatibility.
 
 ```sh
-yarn add @3flows/platform@0.10.0-next.3   # the preview, pinned exactly
+yarn add @3flows/platform@^0.10.0
 ```
 
 Upgrading? The [migration guide](./migration-0.9.6-to-0.10.md) lists every change, and
@@ -98,7 +98,7 @@ answers a problem (`code`, `errors`), JSON-RPC an error with the same `data`, MC
 ## The codemod
 
 ```sh
-yarn dlx -p @3flows/platform@0.10.0-next.3 platform-codemod 0.10 --dry
+yarn dlx -p @3flows/platform@0.10.0 platform-codemod 0.10 --dry
 ```
 
 It rewrites positional handlers (and Intelligence's tools) into chains, renames methods by their type, error codes,

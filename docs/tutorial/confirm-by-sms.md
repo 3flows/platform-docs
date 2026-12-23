@@ -97,4 +97,4 @@ Nobody's phone buzzed, and the sample's test reads the memory mailbox to check t
 
 Booking now waits for the SMS provider. Keep that in mind: it becomes a problem in [chapter 6](./dont-block-booking.md).
 
-[Sample: step 03](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/03-sms-confirmation) · Next: [Send reminders](./send-reminders.md)
+[Sample: step 03](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/03-sms-confirmation) · Next: [Send reminders](./send-reminders.md)

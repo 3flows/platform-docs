@@ -163,4 +163,4 @@ Pipelines are strict by default: an invalid record fails the whole run. Here, `o
 
 Each pipeline reads like its own summary. That's the point.
 
-[Sample: step 15](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/15-pipelines) · Next: [Sync from a database](./sync-from-a-database.md)
+[Sample: step 15](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/15-pipelines) · Next: [Sync from a database](./sync-from-a-database.md)

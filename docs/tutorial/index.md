@@ -108,14 +108,14 @@ Watch for one recurring theme: more and more chapters need **no code changes at 
 
 ## The samples
 
-Every chapter has a complete, tested project in the [platform-samples](https://github.com/3flows/platform-samples/tree/next/appointment-reminders) repository. All steps use in-memory providers, so you need no database, message broker, SMS account, Slack workspace or vault.
+Every chapter has a complete, tested project in the [platform-samples](https://github.com/3flows/platform-samples/tree/main/appointment-reminders) repository. All steps use in-memory providers, so you need no database, message broker, SMS account, Slack workspace or vault.
 
 Requirements: access to the 3flows repositories, a GitHub token with `read:packages` for the platform package, and Node.js 24+ with Corepack. The [setup page](./setup.md) explains all three.
 
 ```sh
 corepack enable
 export NPM_REPOSITORY_GH_TOKEN=<a GitHub token with read:packages>
-git clone --branch next https://github.com/3flows/platform-samples.git
+git clone https://github.com/3flows/platform-samples.git
 cd platform-samples/appointment-reminders
 yarn install
 yarn test      # runs the test of every step

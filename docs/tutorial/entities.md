@@ -147,4 +147,4 @@ Entities validate on every `create` and `save`. Invalid data never reaches the s
 
 > Two entities with a reference from `Appointment` to `Customer`. Booking finds or creates the customer by phone number. The API contract is unchanged.
 
-[Sample: step 08](https://github.com/3flows/platform-samples/tree/next/appointment-reminders/steps/08-entities) · Next: [One domain](./domain.md)
+[Sample: step 08](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/08-entities) · Next: [One domain](./domain.md)

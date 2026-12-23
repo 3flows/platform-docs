@@ -169,4 +169,4 @@ The `memory` queue delivers a message inside `send()`. Without `dlq`, the publis
 
 The review question: *who looks at `failed_confirmations`?*
 
-[Sample: step 06](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/06-async-with-queues) · Next: [A notifications service](./notifications-service.md)
+[Sample: step 06](https://github.com/3flows/platform-samples/tree/0.9/appointment-reminders/steps/06-async-with-queues) · Next: [A notifications service](./notifications-service.md)

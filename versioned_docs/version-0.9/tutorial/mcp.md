@@ -157,4 +157,4 @@ Without `--cli`, it opens a UI in the browser. Assistants that support MCP serve
 
 The review question: *what may an assistant do on its own?* Every listed handler is something a model may call without asking anyone. In production, put `auth` on the MCP server; it currently has none.
 
-[Sample: step 13](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/13-mcp) · Next: [Part 3: Transformers](./transformers.md)
+[Sample: step 13](https://github.com/3flows/platform-samples/tree/0.9/appointment-reminders/steps/13-mcp) · Next: [Part 3: Transformers](./transformers.md)

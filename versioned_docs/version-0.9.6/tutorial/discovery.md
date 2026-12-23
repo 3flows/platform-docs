@@ -155,4 +155,4 @@ The review questions move to operations: *what happens when the registry is down
 
 Discovery made it easy to find notifications. It was always easy to *call* it: port 3001 answers anybody who can reach it.
 
-[Sample: step 25](https://github.com/3flows/platform-samples/tree/main/appointment-reminders/steps/25-discovery) · Next: [Workload identity](./workload-identity.md)
+[Sample: step 25](https://github.com/3flows/platform-samples/tree/0.9/appointment-reminders/steps/25-discovery) · Next: [Workload identity](./workload-identity.md)
