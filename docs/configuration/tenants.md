@@ -222,6 +222,9 @@ Every row is a tenant's, by a column of the field's name (`tenantId`; the tables
 
 ## What comes from outside, and decides
 
+What a tenant may have is in the catalog too (`entitlements: [mail, slack]`): a setting that needs an entitlement is
+switched on only where the tenant has it ([settings](./settings.md)).
+
 A tenant's IDs in other systems are in the catalog (`externalIds`): one, or a list.
 
 ```yaml
@@ -273,7 +276,7 @@ await context.system({ reason: 'tables' }, async () => {
 With `type: http`, a control plane keeps the catalog:
 
 ```text
-GET  <url>?app=<app>[&cell=<cell>]   → 200 [{ id, name, organization?, status, epoch, externalIds? }]
+GET  <url>?app=<app>[&cell=<cell>]   → 200 [{ id, name, organization?, status, epoch, externalIds?, entitlements? }]
 GET  <url>/<id>        → 200 { … } | 404
 POST <url>             → 201 { … }    (an ID given, or one the control plane makes)
 ```

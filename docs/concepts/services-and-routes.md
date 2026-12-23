@@ -55,6 +55,7 @@ function.
 | `.stream(type)` | Its answer may be a stream: what `do` returns as a `Readable` or an async iterable is sent as it comes with that `Content-Type` (`text/event-stream`), any other answer as usual, checked against `.output(…)`. A stream only over HTTP (`OPERATION_UNSUPPORTED` elsewhere); no GraphQL field, no default MCP tool |
 | `.reads()` · `.changes()` · `.destroys()` | What it does (below). A handler that says none: a warning at startup, an error under `triggering.strict` |
 | `.idempotent()` | Running it twice is running it once: a change that may be retried |
+| `.when('mail.enabled')` | It runs for a tenant only where this boolean setting is on (and entitled): elsewhere `SETTINGS_DISABLED` ([settings](../configuration/settings.md)) |
 | `.errors({ CODE: status })` | The codes it fails with: what `fail` takes, OpenAPI's responses, the MCP tool's description |
 | `.tool({ name, grounded, requiresConfirmation, … })` | How it is offered to models ([MCP](../configuration/mcps.md), Intelligence) |
 | `.around(fn)` | Runs `(input, call, next, handler) => answer` around `do`: before and after it, an answer of its own, or `next` with another input. More than one: the first is outermost |

@@ -157,6 +157,7 @@ const sidebars = {
         'configuration/overview',
         'configuration/services',
         'configuration/tenants',
+        'configuration/settings',
         'configuration/https',
         'configuration/entities',
         'configuration/graphqls',

@@ -20,7 +20,7 @@ timers:
 | `runImmediately` | no | Run immediately on startup |
 | `timeZone` | no | The IANA time zone `cron` is read in (`UTC`); default `Europe/Berlin` |
 | `ownership` | no | Ownership policy |
-| `forEachTenant` | no | With [`tenants`](./tenants.md): once for every active tenant, each in its context; `true`, or `{ concurrency }`. Without it, the timer runs for no tenant |
+| `forEachTenant` | no | With [`tenants`](./tenants.md): once for every active tenant, each in its context; `true`, or `{ concurrency, when }`: `when` a boolean [setting](./settings.md) that must be on, the others skipped. Without it, the timer runs for no tenant |
 
 ## Failure state
 

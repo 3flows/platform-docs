@@ -166,6 +166,14 @@ The same reasons apply to `artifacts` (`ARTIFACT_…`) and `policyBundles` (`POL
 | `TENANT_SYSTEM_DENIED` | 403 | `system()` of a service without `services[].system: true` | |
 | `TENANT_SYSTEM_REQUIRED` | 403 | `asTenant()` outside `system()`; a container's operation (an index) in a tenant's call | Do it in `context.system({ reason })` |
 
+### Settings
+
+| Code | Status | When | What to do |
+|---|---|---|---|
+| `SETTINGS_INVALID` | 400 | Settings that don't fit the declared schema (`details.issues` with the paths); a gate (`.when(path)`) on no boolean setting, at start | Fix the values, or the gate's path |
+| `SETTINGS_NOT_ENTITLED` | 403 | A save switches on what the tenant isn't entitled to (`details.refused`) | Entitle the tenant in the catalog, or leave it off |
+| `SETTINGS_DISABLED` | 403 | A handler gated by a setting that is off for the call's tenant (`details.setting`) | Switch it on in the tenant's settings |
+
 ### Docs
 
 | Code | Status | Meaning | Do |
