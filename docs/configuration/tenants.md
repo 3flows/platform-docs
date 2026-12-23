@@ -31,6 +31,7 @@ tenants:
 | `tenants` | | `memory`: the tenants |
 | `docs`, `database`, `collection` | `DEFAULT`, the store's, `platform_tenants` | `docs`: where the catalog is |
 | `url`, `headers`, `refresh` | , , `30s` | `http`: the control plane, its headers (a token, from a [vault](./vaults.md)), how often the catalog is read again |
+| `events` | | `http`: hears of changes as they happen (`GET <url>/.events`) |
 
 ## The tenant of a request
 
@@ -304,6 +305,25 @@ await context.system({ reason: 'tables' }, async () => {
         );
 });
 ```
+
+## Moving and forgetting a tenant
+
+A tenant moves to another cell (another ring, a dedicated cell), or its data is deleted for good. Both are `system()`
+work, done by whoever runs the tenants (a control plane), through the catalog:
+
+| Call | When | What |
+|---|---|---|
+| `await catalog.export(id, { sections })` | the tenant is `moving` or `readOnly` | its records, one by one: `settings` and `vaults` now (its secrets: keep an export as one) |
+| `catalog.import(id, records)` | `moving` | writes them into this runtime's layout, idempotently; a summary |
+| `catalog.summary(id, { sections })` | | counts and a hash per section and entry: two sides that hold the same say the same |
+| `catalog.forget(id, { journals })` | `deleting` | deletes what is the tenant's in every store: records, rows, keys, files, vectors, secrets, settings; P2/P3 its containers. Its journals are kept, as evidence, unless `journals: true` |
+
+In another status, `TENANT_STATUS_REQUIRED` (409); outside `system()`, `TENANT_SYSTEM_REQUIRED`. Shared entries and
+Platform's own data are no tenant's. A backend that can't list what it holds says so (`unsupported`), instead of
+claiming to be complete: Memcached lists the namespaces written from 0.10.1 on, the macOS Keychain lists no secrets.
+
+Changes of the catalog reach a runtime as they happen with `events: true` (`GET <url>/.events`, server-sent events;
+a dot is in no tenant's ID), `refresh` beneath: a tenant set to `moving` stops writing at once.
 
 ## Data of before 0.10
 

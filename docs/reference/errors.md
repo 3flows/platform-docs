@@ -164,6 +164,7 @@ The same reasons apply to `artifacts` (`ARTIFACT_…`) and `policyBundles` (`POL
 | `TENANT_READ_ONLY` | 409 | A change of a read-only tenant | |
 | `TENANT_DELETING` | 410 | Anything for a tenant being deleted | |
 | `TENANT_ISSUER_UNBOUND` | 403 | `tenants.issuers: bound`, and the token's tenant is bound to no issuer | Bind the tenant to its issuers in the catalog |
+| `TENANT_STATUS_REQUIRED` | 409 | Exporting, importing or forgetting a tenant in a status that doesn't allow it (`details.required`) | Set the tenant `moving`, `readOnly` or `deleting` first |
 | `TENANT_SYSTEM_DENIED` | 403 | `system()` of a service without `services[].system: true` | |
 | `TENANT_SYSTEM_REQUIRED` | 403 | `asTenant()` outside `system()`; a container's operation (an index) in a tenant's call | Do it in `context.system({ reason })` |
 

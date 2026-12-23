@@ -87,6 +87,23 @@ A `shared` entry's data goes into `<app>_shared` instead. `--dry-run` says what 
 the source once copied (SQL tables are moved anyway, queues drained). `discover` lists the databases, collections
 and tables of the configuration's stores, to name them.
 
+### `platform-tenant export`, `import`, `summary`, `forget`
+
+A tenant's data of a runtime, to move it to another cell or to delete it
+([moving and forgetting a tenant](../configuration/tenants.md#moving-and-forgetting-a-tenant)):
+
+```sh
+npx platform-tenant export  --config platform.yml --tenant 4711 --out 4711.ndjson   # moving or readOnly
+npx platform-tenant import  --config target.yml   --tenant 4711 --in 4711.ndjson    # moving
+npx platform-tenant summary --config platform.yml --tenant 4711                     # counts and hashes
+npx platform-tenant forget  --config platform.yml --tenant 4711 --confirm 4711      # deleting
+```
+
+`export` writes one record per line (`{ section, entry, key, value }`): the tenant's settings and secrets now. The
+file holds secrets and is written readable by its owner only. `import` and `summary` print a line per section and
+entry: its count and hash, the same on two sides that hold the same. `forget` prints what it deleted, per section;
+its journals are kept (`kept`) unless `--journals`; a backend that can't list what it holds says `unsupported`.
+
 ## `platform-journal`
 
 Checks a [journal](../configuration/journals.md) offline, without the runtime that wrote it, as an auditor does.
