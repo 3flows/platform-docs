@@ -22,6 +22,7 @@ tenants:
 | `type` | | Where the catalog is: `memory` (listed here), `docs` (a collection of a `docs` store), `http` (a control plane) |
 | `level` | | How this runtime stores (below) |
 | `app` | | The app's name in physical names (`app1`, `app1_4711`): lowercase letters and digits, a letter first, at most 26 characters (no hyphen: `app1-4711` names a bucket) |
+| `cell` | | The cell this runtime is part of, in front of every physical name (`early_app1`): lowercase letters and digits, at most 12, with `app` at most 25 characters (below) |
 | `claim` | | Where a request's tenant is in its verified token (`org_id`). No default: a guessed claim could mix tenants up |
 | `organizationClaim` | | Where the token names the tenant's organization, when it names no tenant |
 | `header` | `x-tenant` | The header a request chooses its tenant by, among those its token allows |
@@ -81,6 +82,32 @@ Postgres, MongoDB, S3 and Azure. Anything else is `TENANT_ID_INVALID`.
 | **P3** | a runtime for one tenant | as P2 |
 
 The same code runs on every level; the level is configuration.
+
+## Several cells on one store
+
+A **cell** is a deployment of an application for many tenants. Where the runtimes of several cells share a store's
+instance (one MongoDB cluster for every cell of a stage), `cell` keeps their containers apart: the cell is put in
+front of every physical name. The code stays as it is.
+
+```yaml
+tenants:
+  type: http
+  level: P1
+  app: app1
+  cell: early
+```
+
+| Store | Without `cell` | With `cell: early` |
+|---|---|---|
+| docs, sqls | `app1`, `app1_4711` (P2/P3), `app1_shared` | `early_app1`, `early_app1_4711`, `early_app1_shared` |
+| blobs | `app1`, `app1-4711` | `early-app1`, `early-app1-4711` |
+| kvs, idempotency keys | `app1:4711:…` | `early:app1:4711:…` |
+| mqs | `app1.jobs` | `early.app1.jobs` |
+| vectors | `app1.<index>` | `early_app1.<index>` |
+| vaults | `app1/4711/…` | `app1/4711/…`: a vault is the cell's own |
+
+A tenant ID's length counts the cell: `<cell>_<app>_<id>` within 63 characters, so `cell` and `app` together are at
+most 25 (a UUID still fits). The `http` catalog is asked for the cell's tenants: `GET <url>?app=app1&cell=early`.
 
 ## Tenant data: docs and entities
 
@@ -246,7 +273,7 @@ await context.system({ reason: 'tables' }, async () => {
 With `type: http`, a control plane keeps the catalog:
 
 ```text
-GET  <url>?app=<app>   → 200 [{ id, name, organization?, status, epoch, externalIds? }]
+GET  <url>?app=<app>[&cell=<cell>]   → 200 [{ id, name, organization?, status, epoch, externalIds? }]
 GET  <url>/<id>        → 200 { … } | 404
 POST <url>             → 201 { … }    (an ID given, or one the control plane makes)
 ```
