@@ -14,11 +14,32 @@ settings:
   cache: 30s # what a runtime read is at most this old; a save holds at once in its instance
 ```
 
-| Field        | Default             | Description                                                                                                                                                                               |
-| ------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs`       | `DEFAULT`           | The `docs` entry the versions are kept in, each version its tenant's ([tenants](./tenants.md))                                                                                            |
-| `collection` | `platform_settings` | Its collection                                                                                                                                                                            |
-| `cache`      | `30s`               | How old a tenant's settings may be at most. A save invalidates at once in its instance; other instances learn through `watch()` where the store can (MongoDB, P0/P1), else within `cache` |
+| Field               | Default             | Description                                                                                                                                                                               |
+| ------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`              | `docs`              | `docs`: kept here, versioned, saved here. `service`: read from another service of the cell (below)                                                                                        |
+| `service`, `method` |                     | `service`: the service that answers a tenant's current settings, and its method                                                                                                           |
+| `docs`              | `DEFAULT`           | The `docs` entry the versions are kept in, each version its tenant's ([tenants](./tenants.md))                                                                                            |
+| `collection`        | `platform_settings` | Its collection                                                                                                                                                                            |
+| `cache`             | `30s`               | How old a tenant's settings may be at most. A save invalidates at once in its instance; other instances learn through `watch()` where the store can (MongoDB, P0/P1), else within `cache` |
+
+## Read from another service
+
+A runtime that keeps no settings of its own (a skill group beside the agent that keeps them) reads its tenants' from
+the service that does:
+
+```yaml
+settings:
+  { type: service, service: SettingsKeeperService, method: current, cache: 30s }
+remotes:
+  - name: SettingsKeeperService
+    url: http://agent:3105/.jsonrpc
+    identity: { audience: platform://services/agent }
+```
+
+The call goes through `remotes` with the workload identity, whose token takes the call's tenant along: the keeper's
+handler answers that tenant's `{ id, number, values }` (`context.settings().current()`). Gates and
+`context.settings().get()` work as with `docs`; saving and versions are the keeper's (`OPERATION_UNSUPPORTED` here).
+Both runtimes declare the same schema.
 
 ## Declaring them
 
@@ -52,6 +73,10 @@ Settings.define(
 | `current()`, `versions()`, `version(id)` | versions: `{ id, number, values, by, note, at, changed }`; number 0: the defaults, never saved      |
 | `save(values, { by, note })`             | a new version: checked (`SETTINGS_INVALID`), what it switches on entitled (`SETTINGS_NOT_ENTITLED`) |
 | `entitled(name)`, `holds(path)`          | an entitlement of the tenant; whether a boolean setting is on (and entitled)                        |
+
+A save may switch on only what the tenant is entitled to: a setting that is entitled and becomes `true` (it was not
+before, its default included) is refused without the entitlement (`SETTINGS_NOT_ENTITLED`). One that is on already, by
+default, is no refusal: the gate still asks for the entitlement.
 
 A version's id is a UUIDv7: two saves at once are two versions, the later one current.
 
