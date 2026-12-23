@@ -19,7 +19,7 @@ https:
 | `displayUrl` | `http://localhost:8080` | Public URL, used in generated descriptions |
 | `basepath` | `''` | Prefix for all routes of this server |
 | `services` | `[]` | Services to expose: `name`, optional `basepath`, optional `auths` |
-| `wellknown` | see below | Built-in endpoints |
+| `wellKnown` | see below | Built-in endpoints |
 | `useCors` / `corsConfiguration` | off | CORS: `origin`, `methods`, `allowedHeaders`, `exposedHeaders`, `credentials` |
 | `helmet` | `true` | Security headers |
 | `security` | | Limits: `limitJsonBody` (default `16kb`), `limitUrlEncodedBody`, `limitMultipartBody`, `limitMultipartFileTypes`, `limitMultipartFileCount` |
@@ -36,7 +36,7 @@ For every service in `services`:
 | `POST /.jsonrpc` | JSON-RPC for all handlers, plus `rpc.schema` |
 | Custom routes | `route.http().get('/appointments/:id')` and similar in `routes()` |
 
-## Built-in endpoints (`wellknown`)
+## Built-in endpoints (`wellKnown`)
 
 | Type | Default URL | Description |
 |---|---|---|
@@ -47,18 +47,18 @@ For every service in `services`:
 | `openapi.yml` | `/openapi.yml` | The same as YAML |
 | `version` | disabled | Version from the application's `package.json` |
 
-Listing `wellknown` **replaces** the defaults:
+Listing `wellKnown` **replaces** the defaults:
 
 ```yaml
 https:
   - name: api
     port: 3000
-    wellknown:
+    wellKnown:
       - type: health
         url: healthz
       - type: metrics
         url: metrics
-        disabled: true
+        enabled: false
 ```
 
 ## Authentication per service

@@ -7,7 +7,7 @@ timers:
   - service: CleanupService
     name: cleanup
     cron: '* * * * * *'
-    runImmediatly: true
+    runImmediately: true
 ```
 
 ## Fields
@@ -17,8 +17,10 @@ timers:
 | `service` | yes | Service that owns the timer route |
 | `name` | no | Timer route name. Defaults may apply |
 | `cron` | yes | Cron expression |
-| `runImmediatly` | no | Run immediately on startup |
+| `runImmediately` | no | Run immediately on startup |
+| `timeZone` | no | The IANA time zone `cron` is read in (`UTC`); default `Europe/Berlin` |
 | `ownership` | no | Ownership policy |
+| `forEachTenant` | no | With [`tenants`](./tenants.md): once for every active tenant, each in its context; `true`, or `{ concurrency }`. Without it, the timer runs for no tenant |
 
 ## Failure state
 

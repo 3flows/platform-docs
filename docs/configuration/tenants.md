@@ -5,7 +5,8 @@ title: tenants
 # `tenants`
 
 The `tenants` section says which tenants there are (the **catalog**), and how this runtime stores what they own
-(the **level**). A tenant is the boundary of data: every record carries its tenant's ID, on every level.
+(the **level**). A tenant is the boundary of data: every record carries its tenant's ID, on every level. The way
+from one tenant to several, with an example: [From one tenant to several](../guides/several-tenants.md).
 
 ```yaml
 tenants:

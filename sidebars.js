@@ -120,6 +120,7 @@ const sidebars = {
       label: 'Guides',
       collapsed: true,
       items: [
+        'guides/several-tenants',
         'guides/service-to-service-calls',
         'guides/streaming-between-services',
         'guides/post-quantum-rollout',

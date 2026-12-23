@@ -8,7 +8,7 @@ admins:
     useHttp: api
     path: /admin
     enabled: true
-    readonly: true
+    readOnly: true
 ```
 
 ## Fields
@@ -19,8 +19,8 @@ admins:
 | `useHttp` | `http` | The `https` server to attach to |
 | `path` | `/admin` | Base path. The API lives under `<path>/api` |
 | `enabled` | `false` | Must be `true` to expose anything |
-| `readonly` | `true` | Read-only mode |
-| `allowReload` | `false` | Allow `POST <path>/api/reload`. Also requires `readonly: false` |
+| `readOnly` | `true` | Read-only mode |
+| `allowReload` | `false` | Allow `POST <path>/api/reload`. Also requires `readOnly: false` |
 | `graphqlConsole` | `true` | Include GraphQL endpoints in the summary |
 | `auth` | | Authentication with an identity provider |
 

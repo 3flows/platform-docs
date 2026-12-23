@@ -102,7 +102,7 @@ timers:
   - service: AppointmentsService
     name: reminders
     cron: '0 * * * * *' # every minute, so you can watch it locally
-    runImmediatly: false
+    runImmediately: false
 ```
 
 In production you'd probably run it hourly. That's a YAML change.

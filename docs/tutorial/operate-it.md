@@ -95,7 +95,7 @@ https:
       # … the data services, pipelines and flows from Part 3, and reception
     # highlight-start
     # Built-in endpoints. Listing them replaces the defaults.
-    wellknown:
+    wellKnown:
       - type: ping
         url: ping
       - type: health
@@ -104,7 +104,7 @@ https:
         url: openapi.json
       - type: metrics
         url: metrics
-        disabled: true # scraped through a separate, internal port in production
+        enabled: false # scraped through a separate, internal port in production
     # highlight-end
 ```
 
