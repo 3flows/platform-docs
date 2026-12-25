@@ -10,6 +10,13 @@ sidebar_label: What's new in 0.10
 once: every change is a compile error or a validation error that names the new form, and a codemod rewrites most of
 it. Nothing of 0.9 is kept for compatibility.
 
+## 0.10.1: a security fix
+
+A service's `auths` (and a server's `auth`) now hold at its **root** too. Before, without `includes`, they covered every
+path but `/`: a route `GET /` under a basepath (`/catalog`, `/catalog/`) answered **without a token**. Update to 0.10.1
+(`yarn up @3flows/platform`, and `@3flows/intelligence` 0.10.1, which is built on it) where a service has a route at its
+root and `auths` without `includes`. A root that is to stay open says so: `excludes: [/]`.
+
 ```sh
 yarn add @3flows/platform@^0.10.0
 ```
@@ -19,31 +26,31 @@ Upgrading? The [migration guide](./migration-0.9.6-to-0.10.md) lists every chang
 
 ## The short version
 
-| | 0.9 | 0.10 |
-|---|---|---|
-| A handler | `handler(name, input, output, async (input, trigger) => trigger.ok(x), description, options)` | **`handler(name).describe(…).input(…).output(…).reads().do(async (input, call) => x)`** |
-| What it does | Unsaid | **`.reads()`, `.changes()`, `.destroys()`**: GraphQL Query or Mutation, MCP hints, safe retries |
-| Its failures | `throw new PlatformError(…)` anywhere | **`.errors({ SLOT_TAKEN: 409 })`** and `call.fail('SLOT_TAKEN')`: OpenAPI responses, the tool's description |
-| Files, streams | `trigger.setReadable(…)` | **`.file()`**, **`.stream('text/event-stream')`**: returned, like any answer |
-| Error codes | Three styles, many plain `Error`s | **`UPPER_SNAKE`** everywhere, on every transport, in one [reference](../reference/errors.md) |
-| Operations | `delete`, `drop`, `remove`; `list`, `all`, `values` | **One verb each**: `delete()`, `all()`, … |
-| GraphQL | Every handler a Query, `_id`, `shardKey`, dates as `Float`, `addCustomer` | **By what it does**, `id: ID!`, no `shardKey`, `DateTime`, `createCustomer`, `input:` |
-| Configuration | Any keys | **`schema: 1`**, and keys checked against it |
-| Tenants | A label of an instance | **Every record is a tenant's**, on every level, without code |
+|                | 0.9                                                                                           | 0.10                                                                                                        |
+| -------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| A handler      | `handler(name, input, output, async (input, trigger) => trigger.ok(x), description, options)` | **`handler(name).describe(…).input(…).output(…).reads().do(async (input, call) => x)`**                     |
+| What it does   | Unsaid                                                                                        | **`.reads()`, `.changes()`, `.destroys()`**: GraphQL Query or Mutation, MCP hints, safe retries             |
+| Its failures   | `throw new PlatformError(…)` anywhere                                                         | **`.errors({ SLOT_TAKEN: 409 })`** and `call.fail('SLOT_TAKEN')`: OpenAPI responses, the tool's description |
+| Files, streams | `trigger.setReadable(…)`                                                                      | **`.file()`**, **`.stream('text/event-stream')`**: returned, like any answer                                |
+| Error codes    | Three styles, many plain `Error`s                                                             | **`UPPER_SNAKE`** everywhere, on every transport, in one [reference](../reference/errors.md)                |
+| Operations     | `delete`, `drop`, `remove`; `list`, `all`, `values`                                           | **One verb each**: `delete()`, `all()`, …                                                                   |
+| GraphQL        | Every handler a Query, `_id`, `shardKey`, dates as `Float`, `addCustomer`                     | **By what it does**, `id: ID!`, no `shardKey`, `DateTime`, `createCustomer`, `input:`                       |
+| Configuration  | Any keys                                                                                      | **`schema: 1`**, and keys checked against it                                                                |
+| Tenants        | A label of an instance                                                                        | **Every record is a tenant's**, on every level, without code                                                |
 
 ## Handlers as a chain
 
 ```ts
-handler('bookAppointment')
-    .describe('Books an appointment and confirms it by SMS')
-    .input(BookAppointment)
-    .output(Appointment)
-    .changes()
-    .errors({ SLOT_TAKEN: 409 })
-    .do(async (input, { context, fail }) => {
-        if (await taken(input.at)) fail('SLOT_TAKEN', `${input.at} is taken`);
-        return await book(context, input);
-    });
+handler("bookAppointment")
+  .describe("Books an appointment and confirms it by SMS")
+  .input(BookAppointment)
+  .output(Appointment)
+  .changes()
+  .errors({ SLOT_TAKEN: 409 })
+  .do(async (input, { context, fail }) => {
+    if (await taken(input.at)) fail("SLOT_TAKEN", `${input.at} is taken`);
+    return await book(context, input);
+  });
 ```
 
 - The answer is what `do` returns; the call (`{ context, signal, tenant, fail, tooManyRequests }`) is everything
@@ -60,10 +67,10 @@ See [Services and routes](../concepts/services-and-routes.md).
 
 ```yaml
 tenants:
-  type: http          # the catalog: memory, docs, or a control plane
-  level: P1           # P0 | P1 | P2 (a container per tenant) | P3 (a runtime per tenant)
+  type: http # the catalog: memory, docs, or a control plane
+  level: P1 # P0 | P1 | P2 (a container per tenant) | P3 (a runtime per tenant)
   app: billing
-  claim: org_id       # where a request's verified token names its tenant
+  claim: org_id # where a request's verified token names its tenant
   url: https://control.example/tenants
 ```
 
