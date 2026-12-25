@@ -40,7 +40,17 @@ const look = await settingValues(configuration.look); // { name: 'Acme GmbH', co
 ```
 
 `settingValues(value)` resolves every reference, however deep (in objects and lists); a setting that is not there is
-`undefined`. A value without a reference is as it is and needs no tenant; with one, the runtime needs a settings
+its reference's `default`, else `undefined`. A `default` is what the deployment gives a tenant that set nothing, kept out
+of the tenant's versions (a schema default is saved with each):
+
+```yaml
+chatbots:
+  - name: desk
+    clock:
+      timeZone: { $setting: general.timeZone, default: "${{ TIME_ZONE }}" }
+```
+
+A value without a reference is as it is and needs no tenant; with one, the runtime needs a settings
 section and the call a tenant (`TENANT_REQUIRED`). `isSettingReference(value)` says whether a value is one.
 
 ## Read from another service
