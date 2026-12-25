@@ -27,25 +27,25 @@ The provider's package must be loaded, by importing it in code or with `modules`
 
 ```yaml
 modules:
-  - '@3flows/connectors-slack'
+  - "@3flows/connectors-slack"
 ```
 
 ## Fields
 
-| Field | Default | Description |
-|---|---|---|
-| `name` | `DEFAULT` | Connector name, used by `connector(name)`, `service(name)`, `route.connector(name)` and the manifest |
-| `type` | | Provider type, e.g. `slack` or `slack-memory`. Required. An unregistered type fails at startup |
-| `parameters` | `{}` | Provider settings and credentials. Use `$vault` references for credentials |
-| `useHttp` | | `https` server for inbound events. Without it, the connector receives no events over HTTP. It does **not** expose connector operations |
-| `path` | `/connectors/<name>/events` | Path of the inbound intake endpoint |
-| `events.queue` | `connectors.<name>.events` | Queue that inbound events are delivered through |
-| `events.idempotency.store` | `DEFAULT` | `idempotencies` store for duplicate events. Without an `idempotencies` section, duplicates aren't dropped by the intake |
-| `events.idempotency.ttlSeconds` / `ttlMs` | one day | How long an event ID is remembered |
-| `events.retry.attempts` | `1` | Attempts per route when it throws |
-| `events.retry.backoffMs` | `0` | Wait between attempts |
-| `events.dlq.queue` | | Queue for events that failed every attempt. Without it, the error is thrown to the queue |
-| `tenants` | | Where the runtime has [tenants](./tenants.md): what each tenant's are (below) |
+| Field                                     | Default                     | Description                                                                                                                            |
+| ----------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                                    | `DEFAULT`                   | Connector name, used by `connector(name)`, `service(name)`, `route.connector(name)` and the manifest                                   |
+| `type`                                    |                             | Provider type, e.g. `slack` or `slack-memory`. Required. An unregistered type fails at startup                                         |
+| `parameters`                              | `{}`                        | Provider settings and credentials. Use `$vault` references for credentials                                                             |
+| `useHttp`                                 |                             | `https` server for inbound events. Without it, the connector receives no events over HTTP. It does **not** expose connector operations |
+| `path`                                    | `/connectors/<name>/events` | Path of the inbound intake endpoint                                                                                                    |
+| `events.queue`                            | `connectors.<name>.events`  | Queue that inbound events are delivered through                                                                                        |
+| `events.idempotency.store`                | `DEFAULT`                   | `idempotencies` store for duplicate events. Without an `idempotencies` section, duplicates aren't dropped by the intake                |
+| `events.idempotency.ttlSeconds` / `ttlMs` | one day                     | How long an event ID is remembered                                                                                                     |
+| `events.retry.attempts`                   | `1`                         | Attempts per route when it throws                                                                                                      |
+| `events.retry.backoffMs`                  | `0`                         | Wait between attempts                                                                                                                  |
+| `events.dlq.queue`                        |                             | Queue for events that failed every attempt. Without it, the error is thrown to the queue                                               |
+| `tenants`                                 |                             | Where the runtime has [tenants](./tenants.md): what each tenant's are (below)                                                          |
 
 Services with `route.connector(...)` routes need an `mqs[].use` entry, because events are delivered through `mqs`.
 
@@ -65,12 +65,12 @@ connectors:
       when: mail.enabled # on only where this setting holds
 ```
 
-| Field | Description |
-|---|---|
-| `secret` | The tenant's secret in the vault (`app1/<tenant>/<secret>`), read before its calls, kept for 5 minutes. A tenant without it is refused (`NOT_CONFIGURED`), never served with the app's |
-| `vault` | The vault, `DEFAULT` |
-| `settings` | A parameter → the path of a [setting](./settings.md), read before each of its calls |
-| `when` | A boolean setting: the connector is on for the tenant only where it holds; elsewhere its calls are `SETTINGS_DISABLED` |
+| Field      | Description                                                                                                                                                                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `secret`   | The tenant's secret in the vault (`app1/<tenant>/<secret>`), read before its calls, kept for 5 minutes (`connector.invalidate(tenant)` forgets it at once, after the secret is set again). A tenant without it is refused (`NOT_CONFIGURED`), never served with the app's |
+| `vault`    | The vault, `DEFAULT`                                                                                                                                                                                                                                                      |
+| `settings` | A parameter → the path of a [setting](./settings.md), read before each of its calls                                                                                                                                                                                       |
+| `when`     | A boolean setting: the connector is on for the tenant only where it holds; elsewhere its calls are `SETTINGS_DISABLED`                                                                                                                                                    |
 
 A tenant's parameters are `parameters`, then its settings, then its secret, each over the one before.
 
@@ -99,17 +99,17 @@ again or forgotten.
 
 `@3flows/connectors-slack` registers:
 
-| Type | Use it for |
-|---|---|
-| `slack` | A real workspace: Web API, Events API with signature verification, Socket Mode |
+| Type           | Use it for                                                                           |
+| -------------- | ------------------------------------------------------------------------------------ |
+| `slack`        | A real workspace: Web API, Events API with signature verification, Socket Mode       |
 | `slack-memory` | Development and tests: an `outbox` operation and an `inject` operation, same schemas |
 
-| Parameter | Description |
-|---|---|
-| `botToken` | Bot token (`xoxb-…`) |
-| `signingSecret` | Signs the Events API requests |
+| Parameter                | Description                             |
+| ------------------------ | --------------------------------------- |
+| `botToken`               | Bot token (`xoxb-…`)                    |
+| `signingSecret`          | Signs the Events API requests           |
 | `appToken`, `socketMode` | Socket Mode instead of an HTTP endpoint |
-| `workspaceId`, `apiUrl` | Optional |
+| `workspaceId`, `apiUrl`  | Optional                                |
 
 Operations: `messages.send`, `reactions.add`, `reactions.remove`, `files.upload`, `files.download`. Events: `message.created`, `app.mentioned`, `reaction.added`, `reaction.removed`, `file.shared`, `file.created`.
 
