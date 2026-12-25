@@ -101,6 +101,21 @@ default, is no refusal: the gate still asks for the entitlement.
 
 A version's id is a UUIDv7: two saves at once are two versions, the later one current.
 
+### Before the start
+
+What an application is still configured from at start (a runtime of one tenant: a section that takes a tenant's value
+once) is read before it starts, with `Settings.read`:
+
+```ts
+const configuration = await new FileConfigurationProvider("./index.yml").load();
+const { number, values } = await Settings.read<MySettings>(configuration, "t1");
+// number 0: the defaults; the tenant saved nothing yet
+```
+
+It runs a runtime of its own with only what the settings need (`docs`, `vaults`, `tenants`, `settings`) and stops it
+again; the application's runtime is left as it was. Where the settings are read from another service (`type: service`),
+it is refused (`OPERATION_UNSUPPORTED`); without a `settings` section, `NOT_CONFIGURED`.
+
 ## Gates
 
 A handler runs for a tenant only where a boolean setting holds:
