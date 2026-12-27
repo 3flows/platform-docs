@@ -52,6 +52,11 @@ The tenant must be in the catalog (`TENANT_NOT_HERE`, 421). Its status decides w
 handlers that `changes()` or `destroys()` answer `TENANT_MOVING` (503, `Retry-After`) and those that `reads()` go
 on; `readOnly` refuses changes (`TENANT_READ_ONLY`); `deleting` refuses everything (`TENANT_DELETING`).
 
+In a runtime of one tenant, a call that names none is that tenant's (`single`), the lifecycle's too. A service that
+works across tenants (`services[].system: true`) leaves that tenant's status to the stores, which check every write:
+its `system()` work (a move's `import`, a `forget`) runs while the tenant moves or is deleted, and what it writes as the
+tenant is refused there as for any other.
+
 A call to another service takes the tenant along: in the process by its context, between runtimes in the workload
 token Platform issues (under `claim`). Every log line written for a tenant names it (`tenant 4711`).
 
