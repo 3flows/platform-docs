@@ -82,6 +82,13 @@ skipped; one that fails stops none of the others.
 'removed')`, a method it may override), to start or stop what it keeps for a tenant; what it read for it is read
 again or forgotten.
 
+**Events handed on:** where one intake takes a provider's events for many cells (one Slack app for a stage), it checks
+the provider's signature and hands each request on to its tenant's cell. There the connector takes it with
+`connector.receive({ method, path, headers, query, body, rawBody })`: its events into its queue, each for the tenant
+whose ID of the provider its account is (`externalIds`), as its own intake would, without checking the signature
+again (good only for minutes, and the request may have waited). Only a route that authenticates who hands it on calls
+it. An account no tenant has is refused (`TENANT_NOT_HERE`).
+
 ## Dead-letter messages
 
 ```json
